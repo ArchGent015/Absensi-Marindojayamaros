@@ -284,6 +284,50 @@
 </head>
 <body class="bg-slate-100/70 text-slate-800 min-h-screen">
 
+  <!-- Login Screen -->
+  <div id="login-screen" class="hidden min-h-screen bg-gradient-to-br from-slate-900 via-slate-800 to-emerald-950 flex items-center justify-center p-4 no-print">
+    <div class="w-full max-w-sm bg-white rounded-3xl shadow-2xl border border-slate-200/80 p-6 sm:p-8 space-y-6">
+      <div class="text-center space-y-2">
+        <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-50 border border-slate-200 flex items-center justify-center p-2 shadow-sm">
+          <img id="login-logo-img" alt="Logo PT. Marindo Jaya Maros" class="hidden w-full h-full object-contain" />
+          <svg id="login-logo-fallback" class="w-9 h-9 text-emerald-600" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">PT. Marindo Jaya Maros</h1>
+          <p class="text-xs text-slate-500 mt-0.5">Masuk ke Sistem Absensi &amp; Penggajian</p>
+        </div>
+      </div>
+
+      <form id="login-form" class="space-y-4">
+        <div>
+          <label for="login-username" class="block text-xs font-semibold text-slate-700 mb-1.5">Username</label>
+          <div class="relative">
+            <i data-lucide="user" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="login-username" autocomplete="username" required placeholder="Masukkan username..." class="w-full pl-9 pr-3 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+          </div>
+        </div>
+
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-700 mb-1.5">Password</label>
+          <div class="relative">
+            <i data-lucide="lock" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="password" id="login-password" autocomplete="current-password" required placeholder="Masukkan password..." class="w-full pl-9 pr-10 py-2.5 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-emerald-500" />
+            <button type="button" id="btn-toggle-login-pass" class="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-slate-600" aria-label="Tampilkan password">
+              <i data-lucide="eye" class="w-4 h-4"></i>
+            </button>
+          </div>
+        </div>
+
+        <div id="login-error" class="hidden text-xs font-medium text-rose-700 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></div>
+
+        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold shadow-sm transition-colors flex items-center justify-center gap-2">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Masuk</span>
+        </button>
+      </form>
+    </div>
+  </div>
+
   <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
 
     <!-- Mobile Top Bar -->
@@ -369,6 +413,10 @@
         <button type="button" id="btn-open-firebase" class="w-full px-3.5 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-slate-700">
           <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
           <span id="firebase-status-label">Database: Lokal</span>
+        </button>
+        <button type="button" id="btn-logout" class="w-full px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-rose-800/60">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span id="logout-user-label">Keluar</span>
         </button>
       </div>
     </aside>
@@ -896,8 +944,8 @@
   </div>
 
   <!-- Modal: QR Code Scanner for Attendance -->
-  <div id="qr-scanner-modal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/65 backdrop-blur-sm p-0 sm:p-4 no-print">
-    <div class="bg-white rounded-t-3xl sm:rounded-2xl shadow-2xl max-w-md w-full max-h-[92vh] overflow-y-auto p-4 sm:p-5 space-y-3.5 border border-slate-200/80">
+  <div id="qr-scanner-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/65 backdrop-blur-sm p-3 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full max-h-[90vh] overflow-y-auto p-4 sm:p-5 space-y-3.5 border border-slate-200/80">
       <!-- Header -->
       <div class="flex items-center justify-between gap-3 pb-3 border-b border-slate-100">
         <div class="flex items-center gap-2.5 min-w-0">
@@ -1016,7 +1064,7 @@
 
   <div id="employee-qr-slip-view" class="hidden min-h-screen bg-slate-100/80 py-5 px-3 sm:px-6"></div>
 
-  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 no-print"></div>
+  <div id="toast-container" class="fixed bottom-20 sm:bottom-5 right-3 sm:right-5 left-3 sm:left-auto z-50 flex flex-col items-end gap-2 no-print pointer-events-none"></div>
 
   <script>
     (function () {
@@ -3131,6 +3179,7 @@
         );
 
         if (!emp) {
+          playScanBeep(true);
           showQrStatus(`Kode QR "${raw}" tidak cocok dengan data karyawan manapun.`, false);
           return;
         }
@@ -3153,6 +3202,7 @@
             `Scan ditolak (anti-dobel): ${emp.name} sudah di-scan sebelumnya. Tunggu ${remainingMin} menit lagi untuk scan ulang.`,
             false
           );
+          playScanBeep(true);
           showToast(`${emp.name} sudah di-scan (jeda 30 mnt)`, 'error');
           return;
         }
@@ -3167,6 +3217,7 @@
               `Belum absen masuk: ${emp.name} belum tercatat masuk hari ini. Pilih mode "Absen Jam Masuk" terlebih dahulu.`,
               false
             );
+            playScanBeep(true);
             showToast(`${emp.name} belum absen masuk`, 'error');
             return;
           }
@@ -3176,6 +3227,7 @@
               `Scan ditolak (anti-dobel): ${emp.name} sudah scan pulang pukul ${prev.checkOutTime || '-'}. Tunggu ${remainingMin} menit lagi untuk scan ulang.`,
               false
             );
+            playScanBeep(true);
             showToast(`${emp.name} sudah scan pulang (jeda 10 mnt)`, 'error');
             return;
           }
@@ -3223,6 +3275,7 @@
             `Sudah absen masuk: ${emp.name} sudah tercatat masuk pukul ${prev.checkInTime}. Pilih mode "Absen Jam Pulang" untuk scan pulang.`,
             false
           );
+          playScanBeep(true);
           showToast(`${emp.name} sudah absen masuk`, 'error');
           return;
         }
@@ -3859,7 +3912,7 @@
         `;
         document.getElementById('app-shell').classList.add('hidden');
         const floatBtn = document.getElementById('btn-toggle-nav-floating');
-        if (floatBtn) floatBtn.classList.add('hidden');
+        if (floatBtn) { floatBtn.classList.add('hidden'); floatBtn.style.display = 'none'; }
         viewEl.classList.remove('hidden');
       }
 
@@ -3983,9 +4036,125 @@
         }
       });
 
-      applyNavVisibility();
+      const AUTH_SESSION_KEY = 'marindo_auth_user_v1';
+      const AUTHORIZED_USERS = [
+        { username: 'Raihan', password: 'Raihan123' },
+        { username: 'ArchGent', password: 'Olahraga98' },
+        { username: 'Syachrul', password: 'Alulmatasapi' }
+      ];
+
+      function getAuthenticatedUser() {
+        try {
+          return sessionStorage.getItem(AUTH_SESSION_KEY) || null;
+        } catch (e) {
+          return null;
+        }
+      }
+
+      (function initCompanyLogos() {
+        const loginImg = document.getElementById('login-logo-img');
+        const loginFb = document.getElementById('login-logo-fallback');
+        if (loginImg) {
+          loginImg.onload = () => { loginImg.classList.remove('hidden'); if (loginFb) loginFb.classList.add('hidden'); };
+          loginImg.onerror = () => { loginImg.classList.add('hidden'); if (loginFb) loginFb.classList.remove('hidden'); };
+          loginImg.src = 'LOGO MARINDO.png';
+        }
+        document.querySelectorAll('img[data-company-logo]').forEach((img) => {
+          const fb = img.parentElement ? img.parentElement.querySelector('.company-logo-fallback') : null;
+          img.onload = () => { img.classList.remove('hidden'); if (fb) fb.classList.add('hidden'); };
+          img.onerror = () => { img.classList.add('hidden'); if (fb) fb.classList.remove('hidden'); };
+          img.src = 'LOGO MARINDO.png';
+        });
+      })();
+
+      function applyAuthGate() {
+        const slipView = document.getElementById('employee-qr-slip-view');
+        const isPublicSlipVisible = slipView && !slipView.classList.contains('hidden');
+        const loginScreen = document.getElementById('login-screen');
+        const appShell = document.getElementById('app-shell');
+        const floatBtn = document.getElementById('btn-toggle-nav-floating');
+        if (isPublicSlipVisible) {
+          if (loginScreen) loginScreen.classList.add('hidden');
+          if (appShell) appShell.classList.add('hidden');
+          if (floatBtn) { floatBtn.classList.add('hidden'); floatBtn.style.display = 'none'; }
+          return;
+        }
+        const activeUser = getAuthenticatedUser();
+        if (!activeUser) {
+          if (loginScreen) loginScreen.classList.remove('hidden');
+          if (appShell) appShell.classList.add('hidden');
+          if (floatBtn) { floatBtn.classList.add('hidden'); floatBtn.style.display = 'none'; }
+          if (window.lucide) window.lucide.createIcons();
+        } else {
+          if (loginScreen) loginScreen.classList.add('hidden');
+          if (appShell) appShell.classList.remove('hidden');
+          if (floatBtn) { floatBtn.classList.remove('hidden'); floatBtn.style.display = ''; }
+          const logoutLabel = document.getElementById('logout-user-label');
+          if (logoutLabel) logoutLabel.textContent = `Keluar (${activeUser})`;
+          applyNavVisibility();
+        }
+      }
+
+      document.getElementById('btn-toggle-login-pass').addEventListener('click', () => {
+        const passInput = document.getElementById('login-password');
+        const toggleBtn = document.getElementById('btn-toggle-login-pass');
+        if (!passInput || !toggleBtn) return;
+        const show = passInput.type === 'password';
+        passInput.type = show ? 'text' : 'password';
+        toggleBtn.innerHTML = `<i data-lucide="${show ? 'eye-off' : 'eye'}" class="w-4 h-4"></i>`;
+        if (window.lucide) window.lucide.createIcons();
+      });
+
+      document.getElementById('login-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const userVal = (document.getElementById('login-username').value || '').trim();
+        const passVal = document.getElementById('login-password').value || '';
+        const errEl = document.getElementById('login-error');
+        const matched = AUTHORIZED_USERS.find(
+          (u) => u.username.toLowerCase() === userVal.toLowerCase() && u.password === passVal
+        );
+        if (!matched) {
+          if (errEl) {
+            errEl.textContent = 'Username atau password salah. Periksa kembali akun Anda.';
+            errEl.classList.remove('hidden');
+          }
+          document.getElementById('login-password').focus();
+          return;
+        }
+        try {
+          sessionStorage.setItem(AUTH_SESSION_KEY, matched.username);
+        } catch (err) {
+          // Ignore sessionStorage error
+        }
+        if (errEl) errEl.classList.add('hidden');
+        document.getElementById('login-password').value = '';
+        applyAuthGate();
+        setActiveTab(state.activeTab || 'absensi');
+        showToast(`Selamat datang, ${matched.username}!`);
+      });
+
+      document.getElementById('btn-logout').addEventListener('click', () => {
+        try {
+          sessionStorage.removeItem(AUTH_SESSION_KEY);
+        } catch (err) {
+          // Ignore
+        }
+        closeMobileSidebar();
+        const uInput = document.getElementById('login-username');
+        const pInput = document.getElementById('login-password');
+        const errEl = document.getElementById('login-error');
+        if (uInput) uInput.value = '';
+        if (pInput) pInput.value = '';
+        if (errEl) errEl.classList.add('hidden');
+        applyAuthGate();
+        showToast('Anda telah keluar dari sistem.');
+      });
+
       setActiveTab(state.activeTab || 'absensi');
-      checkAndRenderPublicQrSlip();
+      const isPublicSlip = checkAndRenderPublicQrSlip();
+      if (!isPublicSlip) {
+        applyAuthGate();
+      }
       const savedFirebaseCfg = loadFirebaseConfig();
       if (savedFirebaseCfg) {
         initFirebaseSync(savedFirebaseCfg);
