@@ -3269,27 +3269,7 @@
         if (!baseUrl) {
           return `MJM:${code}`;
         }
-        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
-        const sum = calculateEmployeeWeek(emp, sat);
-        const payload = {
-          c: state.company.name || 'PT. Marindo Jaya Maros',
-          id: code,
-          n: emp.name,
-          r: emp.dailyRate,
-          sat,
-          nd: sum.normalDays,
-          nh: sum.normalWorkHours,
-          np: Math.round(sum.normalPay),
-          sd: sum.sundayDays,
-          sh: sum.sundayWorkHours,
-          sp: Math.round(sum.sundayPay),
-          oh: sum.totalOvertimeHours,
-          op: Math.round(sum.totalOvertimePay),
-          tp: Math.round(sum.totalPay),
-          d: sum.days.map((d) => [d.present ? 1 : 0, d.workHours || 0, d.overtimeHours || 0, Math.round(d.totalPay || 0)])
-        };
-        const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
-        return `${baseUrl}?qr=MJM:${encodeURIComponent(code)}#slip=${encoded}`;
+        return `${baseUrl}?qr=MJM:${encodeURIComponent(code)}`;
       }
 
       function openQrCardsModal() {
@@ -3755,9 +3735,6 @@
                   <tbody>${dayRows}</tbody>
                 </table>
               </div>
-              <div class="pt-1 text-center">
-                <button type="button" id="btn-exit-public-slip" class="text-xs text-slate-500 hover:text-slate-800 underline">Buka Mode Admin</button>
-              </div>
             </div>
           </div>
         `;
@@ -3765,14 +3742,6 @@
         const floatBtn = document.getElementById('btn-toggle-nav-floating');
         if (floatBtn) floatBtn.classList.add('hidden');
         viewEl.classList.remove('hidden');
-        document.getElementById('btn-exit-public-slip').addEventListener('click', () => {
-          viewEl.classList.add('hidden');
-          document.getElementById('app-shell').classList.remove('hidden');
-          applyNavVisibility();
-          if (window.history && window.history.replaceState) {
-            window.history.replaceState({}, document.title, window.location.pathname);
-          }
-        });
       }
 
       function checkAndRenderPublicQrSlip(preferLive = false) {
