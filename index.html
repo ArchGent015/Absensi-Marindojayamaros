@@ -905,6 +905,18 @@
         </button>
       </div>
 
+      <!-- Pilihan Mode Scan: Jam Masuk vs Jam Pulang -->
+      <div class="grid grid-cols-2 gap-2 p-1 rounded-xl bg-slate-100 border border-slate-200">
+        <button type="button" id="btn-qr-mode-in" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="log-in" class="w-4 h-4"></i>
+          <span>Absen Jam Masuk</span>
+        </button>
+        <button type="button" id="btn-qr-mode-out" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all">
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Absen Jam Pulang</span>
+        </button>
+      </div>
+
       <!-- Camera Controls -->
       <div class="flex flex-wrap items-center gap-2">
         <button type="button" id="btn-start-qr-cam" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold transition-colors">
@@ -915,11 +927,6 @@
           <i data-lucide="camera-off" class="w-4 h-4"></i>
           <span>Matikan Kamera</span>
         </button>
-        <label class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs sm:text-sm font-medium cursor-pointer transition-colors">
-          <i data-lucide="image" class="w-4 h-4"></i>
-          <span>Scan dari Gambar</span>
-          <input type="file" id="qr-file-input" accept="image/*" class="hidden" />
-        </label>
       </div>
 
       <!-- Toggle Potongan Istirahat Lembur 18:00 - 19:00 -->
@@ -934,9 +941,12 @@
       <!-- Camera Viewport -->
       <div class="rounded-2xl border border-slate-200 bg-slate-950/95 overflow-hidden min-h-[220px] flex flex-col items-center justify-center relative">
         <div id="qr-reader" class="w-full"></div>
+        <div id="qr-cam-cooldown-overlay" class="hidden absolute inset-x-3 bottom-3 z-10 rounded-xl bg-slate-900/90 text-white text-xs font-semibold px-3 py-2 text-center shadow-lg border border-emerald-400/50">
+          Jeda 2 detik... siapkan kartu QR berikutnya
+        </div>
         <div id="qr-cam-placeholder" class="text-center p-6 text-slate-400 text-xs space-y-2">
           <i data-lucide="scan-line" class="w-8 h-8 mx-auto text-indigo-400"></i>
-          <div>Klik <strong>Aktifkan Kamera</strong> untuk memindai kartu QR karyawan, atau pilih <strong>Scan dari Gambar</strong>.</div>
+          <div>Pilih mode <strong>Absen Jam Masuk</strong> / <strong>Pulang</strong>, lalu klik <strong>Aktifkan Kamera</strong> untuk memindai kartu QR karyawan.</div>
         </div>
       </div>
 
@@ -2970,7 +2980,34 @@
       }
 
       const QR_COOLDOWN_MS = 30 * 60 * 1000; // Jeda 30 menit per QR code
+      const QR_CAMERA_DELAY_MS = 1800; // Jeda 1.8 detik antar scan agar tidak beruntun
       const qrScanHistory = [];
+      let qrScanMode = 'in'; // 'in' = Absen Jam Masuk, 'out' = Absen Jam Pulang
+      let qrCameraCooldownUntil = 0;
+      let qrCameraCooldownTimer = null;
+
+      function renderQrModeButtons() {
+        const btnIn = document.getElementById('btn-qr-mode-in');
+        const btnOut = document.getElementById('btn-qr-mode-out');
+        if (!btnIn || !btnOut) return;
+        if (qrScanMode === 'in') {
+          btnIn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-emerald-600 text-white shadow-sm';
+          btnOut.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/70';
+        } else {
+          btnIn.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all text-slate-600 hover:text-slate-900 hover:bg-white/70';
+          btnOut.className = 'inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-lg text-xs sm:text-sm font-semibold transition-all bg-amber-600 text-white shadow-sm';
+        }
+      }
+
+      function showQrCameraDelayOverlay() {
+        const overlay = document.getElementById('qr-cam-cooldown-overlay');
+        if (!overlay) return;
+        overlay.classList.remove('hidden');
+        if (qrCameraCooldownTimer) clearTimeout(qrCameraCooldownTimer);
+        qrCameraCooldownTimer = setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, QR_CAMERA_DELAY_MS);
+      }
 
       function playScanBeep() {
         try {
@@ -3066,8 +3103,23 @@
         const pad2 = (n) => String(n).padStart(2, '0');
         const rawTime = `${pad2(nowDate.getHours())}:${pad2(nowDate.getMinutes())}`;
 
-        // Jika sudah pernah absen masuk hari ini -> Scan Pulang (hitung lembur > 17:00 atau jam kerja < 8j)
-        if (prev.present && prev.checkInTime) {
+        if (qrScanMode === 'out') {
+          if (!prev.present || !prev.checkInTime) {
+            showQrStatus(
+              `Belum absen masuk: ${emp.name} belum tercatat masuk hari ini. Pilih mode "Absen Jam Masuk" terlebih dahulu.`,
+              false
+            );
+            showToast(`${emp.name} belum absen masuk`, 'error');
+            return;
+          }
+          if (prev.checkOutTime) {
+            showQrStatus(
+              `Sudah absen pulang: ${emp.name} sudah tercatat pulang pukul ${prev.checkOutTime}.`,
+              false
+            );
+            showToast(`${emp.name} sudah absen pulang`, 'error');
+            return;
+          }
           const { workHours, overtimeHours, overtimeBreakApplied } = evaluateWorkAndOvertime(
             prev.checkInTime,
             rawTime,
@@ -3105,7 +3157,17 @@
           return;
         }
 
-        // Scan Pertama -> Absen Masuk (< 08:00 = 08:00; > 08:15 = real-time telat)
+        // Mode Absen Jam Masuk
+        if (prev.present && prev.checkInTime) {
+          showQrStatus(
+            `Sudah absen masuk: ${emp.name} sudah tercatat masuk pukul ${prev.checkInTime}. Pilih mode "Absen Jam Pulang" untuk scan pulang.`,
+            false
+          );
+          showToast(`${emp.name} sudah absen masuk`, 'error');
+          return;
+        }
+
+        // Absen Masuk (< 08:00 = 08:00; > 08:15 = real-time telat)
         const { checkInTime, isLate, lateMinutes } = evaluateCheckInTime(rawTime);
 
         const workHours = prev.checkOutTime && prev.workHours > 0 ? prev.workHours : 0;
@@ -3158,6 +3220,13 @@
           }
         }
         isQrCamRunning = false;
+        qrCameraCooldownUntil = 0;
+        if (qrCameraCooldownTimer) {
+          clearTimeout(qrCameraCooldownTimer);
+          qrCameraCooldownTimer = null;
+        }
+        const overlay = document.getElementById('qr-cam-cooldown-overlay');
+        if (overlay) overlay.classList.add('hidden');
         document.getElementById('btn-start-qr-cam').classList.remove('hidden');
         document.getElementById('btn-stop-qr-cam').classList.add('hidden');
         document.getElementById('qr-cam-placeholder').classList.remove('hidden');
@@ -3172,11 +3241,16 @@
           if (!html5QrScanner) {
             html5QrScanner = new Html5Qrcode('qr-reader');
           }
+          qrCameraCooldownUntil = 0;
           document.getElementById('qr-cam-placeholder').classList.add('hidden');
           await html5QrScanner.start(
             { facingMode: 'environment' },
             { fps: 10, qrbox: { width: 220, height: 220 } },
             (decodedText) => {
+              const now = Date.now();
+              if (now < qrCameraCooldownUntil) return;
+              qrCameraCooldownUntil = now + QR_CAMERA_DELAY_MS;
+              showQrCameraDelayOverlay();
               handleQrDecoded(decodedText);
             },
             () => {}
@@ -3186,7 +3260,7 @@
           document.getElementById('btn-stop-qr-cam').classList.remove('hidden');
         } catch (err) {
           document.getElementById('qr-cam-placeholder').classList.remove('hidden');
-          showQrStatus('Kamera tidak dapat diakses di perangkat/pratinjau ini. Gunakan "Scan dari Gambar" atau ketik nama/ID karyawan.', false);
+          showQrStatus('Kamera tidak dapat diakses di perangkat/pratinjau ini. Ketik nama atau ID karyawan pada kolom di bawah.', false);
         }
       }
 
@@ -3237,6 +3311,7 @@
         document.getElementById('qr-scan-status').classList.add('hidden');
         const qrInputInit = document.getElementById('qr-manual-input');
         if (qrInputInit) qrInputInit.value = '';
+        renderQrModeButtons();
         renderOtBreakToggle();
         renderQrScanLog();
         const modal = document.getElementById('qr-scanner-modal');
@@ -3345,25 +3420,13 @@
       document.getElementById('btn-start-qr-cam').addEventListener('click', startQrCamera);
       document.getElementById('btn-stop-qr-cam').addEventListener('click', stopQrCamera);
 
-      document.getElementById('qr-file-input').addEventListener('change', async (e) => {
-        const file = e.target.files && e.target.files[0];
-        if (!file) return;
-        if (typeof Html5Qrcode === 'undefined') {
-          showQrStatus('Pustaka scanner QR belum termuat.', false);
-          return;
-        }
-        try {
-          await stopQrCamera();
-          if (!html5QrScanner) {
-            html5QrScanner = new Html5Qrcode('qr-reader');
-          }
-          const result = await html5QrScanner.scanFile(file, true);
-          handleQrDecoded(result);
-        } catch (err) {
-          showQrStatus('QR Code tidak terdeteksi pada gambar tersebut.', false);
-        } finally {
-          e.target.value = '';
-        }
+      document.getElementById('btn-qr-mode-in').addEventListener('click', () => {
+        qrScanMode = 'in';
+        renderQrModeButtons();
+      });
+      document.getElementById('btn-qr-mode-out').addEventListener('click', () => {
+        qrScanMode = 'out';
+        renderQrModeButtons();
       });
 
       document.getElementById('qr-manual-input').addEventListener('input', (e) => {
