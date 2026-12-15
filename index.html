@@ -797,6 +797,21 @@
         </button>
       </div>
 
+      <div id="firebase-auth-box" class="mb-3 p-3 rounded-xl bg-emerald-50/70 border border-emerald-200 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-xs font-bold text-emerald-950">Sign-In Email/Password (Firebase Auth)</div>
+          <span id="fb-auth-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum Auth</span>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+          <input type="email" id="fb-auth-email" placeholder="Email staf" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="password" id="fb-auth-password" placeholder="Password" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="flex items-center justify-between gap-2">
+          <p id="fb-auth-msg" class="text-[11px] text-slate-600">Aktifkan sesi email/password untuk sinkronisasi Firestore.</p>
+          <button type="button" id="btn-fb-auth-signin" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shrink-0">Sign-In</button>
+        </div>
+      </div>
+
       <form id="firebase-form" class="space-y-3">
         <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-600 space-y-1">
           <div class="font-semibold text-slate-800">Cara Mendapatkan Konfigurasi Firebase:</div>
@@ -1302,10 +1317,16 @@
           if (firebaseAuth) {
             firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
             firebaseAuth.onAuthStateChanged((user) => {
-              if (!user && hasPortalSession() && typeof firebaseAuth.signInAnonymously === 'function') {
-                firebaseAuth.signInAnonymously().catch(() => {});
-              } else if (user && isFirebaseConnected) {
-                updateFirebaseStatusUI(true, user.email ? `Cloud: ${user.email}` : 'Cloud: Terhubung');
+              const badge = document.getElementById('fb-auth-badge');
+              if (badge) {
+                badge.textContent = user ? (user.email || 'Auth Aktif') : 'Belum Auth';
+                badge.className = user
+                  ? 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800'
+                  : 'text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800';
+              }
+              if (user && isFirebaseConnected) {
+                updateFirebaseStatusUI(true, `Cloud: ${user.email || 'Auth Aktif'}`);
+                pushStateToFirebase();
               }
             });
           }
@@ -3991,7 +4012,32 @@
         closeFirebaseModal();
         showToast('Koneksi Firebase diputuskan. Kembali ke penyimpanan lokal.');
       });
-      document.getElementById('firebase-form').addEventListener('submit', (e) => {
+      document.getElementById('btn-fb-auth-signin')?.addEventListener('click', async () => {
+        const email = (document.getElementById('fb-auth-email')?.value || '').trim();
+        const pass = document.getElementById('fb-auth-password')?.value || '';
+        const msgEl = document.getElementById('fb-auth-msg');
+        if (!email || !pass) {
+          showToast('Isi email dan password Firebase Auth terlebih dahulu.', 'error');
+          return;
+        }
+        try {
+          const cfg = loadFirebaseConfig();
+          if (!cfg) {
+            showToast('Konfigurasi Firebase belum tersedia.', 'error');
+            return;
+          }
+          const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(cfg);
+          await app.auth().signInWithEmailAndPassword(email, pass);
+          if (msgEl) msgEl.textContent = 'Auth email/password aktif. Menyinkronkan data...';
+          initFirebaseSync(cfg);
+          showToast('Sesi email/password aktif di domain Absensi.');
+        } catch (err) {
+          if (msgEl) msgEl.textContent = 'Gagal sign-in: ' + (err?.message || err?.code || '');
+          showToast('Gagal sign-in email/password.', 'error');
+        }
+      });
+
+            document.getElementById('firebase-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const parsed = parseFirebaseConfigInput(document.getElementById('firebase-config-input').value);
         if (!parsed) {
