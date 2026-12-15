@@ -330,23 +330,49 @@
         <!-- Vertical Navigation Links -->
         <div class="px-3 py-5">
           <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu Utama</div>
-          <nav class="space-y-1.5" id="main-nav">
-            <button type="button" data-tab="absensi" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
-              <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
-              <span>Absensi Harian</span>
-            </button>
-            <button type="button" data-tab="penggajian" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
-              <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
-              <span>Rekap Penggajian</span>
-            </button>
-            <button type="button" data-tab="slip" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
-              <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
-              <span>Slip Gaji</span>
-            </button>
-            <button type="button" data-tab="karyawan" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
-              <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
-              <span>Data Karyawan</span>
-            </button>
+          <nav class="space-y-4" id="main-nav">
+            <div class="space-y-1.5">
+              <button type="button" data-tab="absensi" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+                <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+                <span>Absensi Harian</span>
+              </button>
+              <button type="button" data-tab="penggajian" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+                <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+                <span>Rekap Penggajian</span>
+              </button>
+              <button type="button" data-tab="slip" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+                <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
+                <span>Slip Gaji</span>
+              </button>
+              <button type="button" data-tab="karyawan" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+                <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
+                <span>Data Karyawan</span>
+              </button>
+            </div>
+            <div class="space-y-1 pt-2 border-t border-slate-800">
+              <p class="px-3 text-[10px] font-bold uppercase tracking-wider text-slate-500">Portal Terintegrasi</p>
+              <a href="https://invoice.marindojayamaros.com/" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 truncate">
+                  <i data-lucide="landmark" class="w-4 h-4 shrink-0 text-sky-400"></i>
+                  <span class="truncate">Sistem Invoice &amp; Billing</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
+              </a>
+              <a href="https://stuffing.marindojayamaros.com/" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 truncate">
+                  <i data-lucide="container" class="w-4 h-4 shrink-0 text-emerald-400"></i>
+                  <span class="truncate">Sistem Stuffing &amp; Karantina</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
+              </a>
+              <a href="https://marindojayamaros.com/index.html" onclick="(function(){try{sessionStorage.removeItem('mjm_auth_session_active_v1');sessionStorage.removeItem('mjm_auth_user_label');localStorage.removeItem('mjm_auth_session_active_v1');}catch(e){}var s=location.protocol==='https:'?'; Secure':'';document.cookie='mjm_portal_auth=; Path=/; Max-Age=0; SameSite=Lax'+s;if(location.hostname.endsWith('marindojayamaros.com')){document.cookie='mjm_portal_auth=; Path=/; Domain=.marindojayamaros.com; Max-Age=0; SameSite=Lax'+s;}})();" class="w-full flex items-center justify-between px-3 py-2 rounded-lg text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition cursor-pointer">
+                <span class="flex items-center gap-2.5 truncate">
+                  <i data-lucide="home" class="w-4 h-4 shrink-0 text-amber-300"></i>
+                  <span class="truncate">Beranda Perusahaan</span>
+                </span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5 opacity-60"></i>
+              </a>
+            </div>
           </nav>
         </div>
       </div>
@@ -362,16 +388,6 @@
           <div>&bull; Minggu: <strong>Gaji + 50%</strong></div>
           <div>&bull; Lembur: <strong>Gaji &divide; 8 jam</strong></div>
           <div>&bull; &lt; 8 jam: <strong>Proporsional</strong></div>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <a href="https://portal.marindojayamaros.com/?target=absensi" class="px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5 border border-slate-700">
-            <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-400"></i>
-            <span>Portal Login</span>
-          </a>
-          <a href="https://marindojayamaros.com/index.html" class="px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5 border border-slate-700">
-            <i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i>
-            <span>Beranda</span>
-          </a>
         </div>
         <button type="button" id="btn-open-settings" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-slate-700">
           <i data-lucide="building-2" class="w-4 h-4"></i>
