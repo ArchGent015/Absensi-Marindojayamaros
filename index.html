@@ -363,6 +363,16 @@
           <div>&bull; Lembur: <strong>Gaji &divide; 8 jam</strong></div>
           <div>&bull; &lt; 8 jam: <strong>Proporsional</strong></div>
         </div>
+        <div class="grid grid-cols-2 gap-1.5">
+          <a href="https://portal.marindojayamaros.com/?target=absensi" class="px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5 border border-slate-700">
+            <i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-400"></i>
+            <span>Portal Login</span>
+          </a>
+          <a href="https://marindojayamaros.com/index.html" class="px-2.5 py-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-200 text-[11px] font-medium transition-colors flex items-center justify-center gap-1.5 border border-slate-700">
+            <i data-lucide="home" class="w-3.5 h-3.5 text-sky-400"></i>
+            <span>Beranda</span>
+          </a>
+        </div>
         <button type="button" id="btn-open-settings" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-slate-700">
           <i data-lucide="building-2" class="w-4 h-4"></i>
           <span>Pengaturan Info Usaha</span>
@@ -4052,6 +4062,30 @@
       });
 
       const PORTAL_LOGIN_URL = 'https://portal.marindojayamaros.com/';
+
+
+      (function consumePortalHandoff() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const hashAuth = (window.location.hash || '').includes('mjm_auth=1');
+          if (params.get('mjm_handoff') === '1' || hashAuth) {
+            const exp = Number(params.get('mjm_exp') || 0);
+            if (!exp || Date.now() <= exp + 300000) {
+              sessionStorage.setItem('mjm_auth_session_active_v1', '1');
+              const u = (params.get('mjm_user') || '').trim();
+              if (u) sessionStorage.setItem('mjm_auth_user_label', u);
+              const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
+              const sec = location.protocol === 'https:' ? '; Secure' : '';
+              document.cookie = `mjm_portal_auth=1; Path=/${d}; Max-Age=28800; SameSite=Lax${sec}`;
+            }
+            params.delete('mjm_handoff');
+            params.delete('mjm_exp');
+            params.delete('mjm_user');
+            const qs = params.toString();
+            window.history.replaceState({}, '', window.location.pathname + (qs ? '?' + qs : '') + window.location.hash);
+          }
+        } catch (e) {}
+      })();
 
       function hasPortalSession() {
         try {
