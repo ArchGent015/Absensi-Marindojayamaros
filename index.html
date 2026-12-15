@@ -827,7 +827,7 @@
           <span id="fb-auth-badge" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Belum Auth</span>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-          <input type="email" id="fb-auth-email" placeholder="Email staf" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <input type="email" id="fb-auth-email" placeholder="Username / Email staf" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <input type="password" id="fb-auth-password" placeholder="Password" class="px-3 py-2 rounded-lg border border-slate-300 bg-white text-xs focus:outline-none focus:ring-2 focus:ring-emerald-500" />
         </div>
         <div class="flex items-center justify-between gap-2">
@@ -1351,6 +1351,22 @@
         updateLocalDBStatusUI(false);
       }
     })();
-  </script>
+  
+      (function attachAbsAuthListener() {
+        try {
+          const cfg = window.getMjmFirebaseConfig?.();
+          if (!cfg || typeof firebase === 'undefined' || typeof firebase.auth !== 'function') return;
+          if (!firebase.apps.length) firebase.initializeApp(cfg);
+          firebase.auth().onAuthStateChanged((user) => {
+            if (user) {
+              try { sessionStorage.setItem('mjm_auth_session_active_v1', '1'); } catch (e) {}
+              const lbl = document.getElementById('logout-user-label');
+              if (lbl) lbl.textContent = `Keluar (${user.displayName || user.email || 'Staff'})`;
+            }
+          });
+        } catch (e) {}
+      })();
+
+</script>
 </body>
 </html>
