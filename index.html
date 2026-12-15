@@ -12,6 +12,7 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -1186,13 +1187,13 @@
       let confirmCallback = null;
 
       const HARDCODED_FIREBASE_CONFIG = {
-        apiKey: "AIzaSyC3EM-qxiW7Wm23POwPH60MBysBZ71lYpY",
-        authDomain: "absensi-karyawan-marindo.firebaseapp.com",
-        projectId: "absensi-karyawan-marindo",
-        storageBucket: "absensi-karyawan-marindo.firebasestorage.app",
-        messagingSenderId: "210535656255",
-        appId: "1:210535656255:web:99e617d22f639b965f018a",
-        measurementId: "G-9WCXDRBHEP"
+        apiKey: "AIzaSyDZsLl3FmSxzS1Yw4oxOdGUG45UBd8WZB8",
+        authDomain: "invoice-pt-marindoj-aya-maros.firebaseapp.com",
+        projectId: "invoice-pt-marindoj-aya-maros",
+        storageBucket: "invoice-pt-marindoj-aya-maros.firebasestorage.app",
+        messagingSenderId: "457495238323",
+        appId: "1:457495238323:web:e22ec4e04b9d7993bc42c6",
+        measurementId: "G-56P5BZ5SX8"
       };
       const FIREBASE_CONFIG_KEY = 'mjm_firebase_config_v1';
       const CLIENT_ID = 'c_' + Math.random().toString(36).slice(2, 10);
@@ -1296,6 +1297,15 @@
           }
           const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(config);
           firebaseDb = app.firestore();
+          const firebaseAuth = typeof app.auth === 'function' ? app.auth() : null;
+          if (firebaseAuth) {
+            firebaseAuth.setPersistence(firebase.auth.Auth.Persistence.SESSION).catch(() => {});
+            firebaseAuth.onAuthStateChanged((user) => {
+              if (user && isFirebaseConnected) {
+                updateFirebaseStatusUI(true, `Cloud: ${user.email || 'Auth Aktif'}`);
+              }
+            });
+          }
           updateFirebaseStatusUI(true, 'Cloud: Menghubungkan...');
           const docRef = firebaseDb.collection('marindo_absensi').doc('data_utama');
           let initialHandled = false;
@@ -1330,7 +1340,7 @@
             }
           }, (err) => {
             updateFirebaseStatusUI(false, 'Cloud: Cek Aturan Firestore');
-            showToast('Gagal akses Firestore. Pastikan Rules Firestore mengizinkan baca/tulis.', 'error');
+            showToast('Akses Firestore ditolak (perlu sesi Auth di domain ini atau cek Rules).', 'error');
           });
           return true;
         } catch (err) {
@@ -4009,6 +4019,11 @@
         const d = location.hostname.endsWith('marindojayamaros.com') ? '; Domain=.marindojayamaros.com' : '';
         const sec = location.protocol === 'https:' ? '; Secure' : '';
         document.cookie = `mjm_portal_auth=; Path=/${d}; Max-Age=0; SameSite=Lax${sec}`;
+        try {
+          if (typeof firebase !== 'undefined' && firebase.apps && firebase.apps.length && typeof firebase.auth === 'function') {
+            firebase.auth().signOut().catch(() => {});
+          }
+        } catch (e) {}
       }
 
       (function initCompanyLogos() {
