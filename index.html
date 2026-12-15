@@ -2,7 +2,10 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0a182b" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <title>Sistem Absensi &amp; Penggajian Karyawan Harian</title>
   <link rel="icon" type="image/png" href="LOGO MARINDO.png" />
   <link rel="apple-touch-icon" href="LOGO MARINDO.png" />
@@ -16,9 +19,21 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
+    html {
+      background-color: #0a182b;
+      min-height: 100%;
+    }
     html, body {
       overflow-x: clip;
       -webkit-tap-highlight-color: transparent;
+    }
+    #mobile-topbar {
+      padding-top: max(0.625rem, env(safe-area-inset-top));
+    }
+    @media (max-width: 1023px) {
+      #main-workspace {
+        padding-top: calc(4rem + env(safe-area-inset-top));
+      }
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -291,7 +306,7 @@
 <body class="bg-slate-100/70 text-slate-800 min-h-screen">
 
   <!-- Login Screen -->
-  <div id="login-screen" class="hidden min-h-screen min-h-[100dvh] w-full bg-gradient-to-br from-[#0a182b] via-[#0d223e] to-[#163459] flex items-center justify-center p-3 sm:p-4 overflow-y-auto relative no-print">
+  <div id="login-screen" style="padding-top: max(0.75rem, env(safe-area-inset-top)); padding-bottom: max(0.75rem, env(safe-area-inset-bottom));" class="hidden min-h-screen min-h-[100dvh] w-full bg-gradient-to-br from-[#0a182b] via-[#0d223e] to-[#163459] flex items-center justify-center px-3 sm:px-4 overflow-y-auto relative no-print">
     <div class="fixed inset-0 hero-grid-pattern pointer-events-none"></div>
     <div class="relative z-10 w-[min(92vw,28rem)] max-h-[calc(100dvh-1.5rem)] overflow-y-auto bg-white rounded-2xl shadow-2xl border border-slate-200/80 mx-auto my-auto">
       <div class="bg-gradient-to-r from-[#0a182b] via-[#0f2542] to-[#0284c7] px-6 py-5 text-white text-center relative">
@@ -303,7 +318,7 @@
         <p class="text-[11px] text-sky-200 mt-0.5">Sistem Absensi &amp; Penggajian Karyawan</p>
       </div>
 
-      <form id="login-form" class="p-6 space-y-4">
+      <form id="login-form" class="p-4 sm:p-6 space-y-3 sm:space-y-4">
         <div>
           <label for="login-username" class="block text-xs font-bold text-slate-700 mb-1.5">Username <span class="text-rose-500">*</span></label>
           <input type="text" id="login-username" autocomplete="username" required placeholder="Masukkan username..." class="w-full px-3.5 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:border-[#0284c7] focus:bg-white transition-colors" />
@@ -334,7 +349,7 @@
     </div>
   </div>
 
-  <div id="app-shell" class="min-h-screen flex flex-col lg:flex-row">
+  <div id="app-shell" class="min-h-screen min-h-[100dvh] bg-slate-100 flex flex-col lg:flex-row">
 
     <!-- Mobile Top Bar -->
     <header id="mobile-topbar" class="lg:hidden bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 fixed top-0 inset-x-0 z-30 shadow-sm no-print">
