@@ -4848,7 +4848,11 @@
         if (errEl) errEl.classList.add('hidden');
         document.getElementById('login-password').value = '';
         applyAuthGate();
-        let bulkSelectedEmpIds = new Set();
+        setActiveTab('dashboard');
+        showToast(`Selamat datang, ${matched.username}!`);
+      });
+
+      let bulkSelectedEmpIds = new Set();
 
       function updateBulkSelectedCount() {
         const el = document.getElementById('bulk-selected-count');
@@ -5054,9 +5058,7 @@
         }
       });
 
-      setActiveTab('dashboard');
-        showToast(`Selamat datang, ${matched.username}!`);
-      });
+
 
       document.getElementById('btn-logout').addEventListener('click', () => {
         try {
