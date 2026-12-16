@@ -1788,21 +1788,31 @@
           updatedAt: Date.now(),
           clientId: CLIENT_ID
         };
-        return firebaseDb.collection('marindo_absensi').doc('data_utama').set(payload, { merge: true }).then(() => {
-          const now = new Date();
-          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
-          updateCloudSyncIndicator('saved', `Tersimpan di Cloud (${hhmm})`);
+        try {
+          const cleanPayload = JSON.parse(JSON.stringify(payload));
+          return firebaseDb.collection('marindo_absensi').doc('data_utama').set(cleanPayload, { merge: true }).then(() => {
+            const now = new Date();
+            const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+            updateCloudSyncIndicator('saved', `Tersimpan di Cloud (${hhmm})`);
+            if (showSuccessToast) {
+              showToast('Data absensi berhasil disimpan ke Cloud!');
+            }
+            return true;
+          }).catch((err) => {
+            updateCloudSyncIndicator('error', 'Gagal Sinkron');
+            updateFirebaseStatusUI(false, 'Cloud: Gagal Sinkron');
+            if (showSuccessToast) {
+              showToast(`Gagal menyimpan ke Cloud: ${err && err.message ? err.message : 'Periksa koneksi/Rules Firestore'}`, 'error');
+            }
+            return false;
+          });
+        } catch (syncErr) {
+          updateCloudSyncIndicator('error', 'Gagal Sinkron');
           if (showSuccessToast) {
-            showToast('Data absensi berhasil disimpan ke Cloud!');
+            showToast('Gagal menyiapkan data Cloud.', 'error');
           }
-          return true;
-        }).catch(() => {
-          updateFirebaseStatusUI(false, 'Cloud: Gagal Sinkron');
-          if (showSuccessToast) {
-            showToast('Gagal menyimpan ke Cloud. Periksa koneksi internet Anda.', 'error');
-          }
-          return false;
-        });
+          return Promise.resolve(false);
+        }
       }
 
       function initFirebaseSync(config) {
@@ -1821,6 +1831,7 @@
           }
           const app = firebase.apps && firebase.apps.length ? firebase.app() : firebase.initializeApp(config);
           firebaseDb = app.firestore();
+          try { firebaseDb.settings({ ignoreUndefinedProperties: true }); } catch (e) {}
           updateFirebaseStatusUI(true, 'Cloud: Menghubungkan...');
           const docRef = firebaseDb.collection('marindo_absensi').doc('data_utama');
           let initialHandled = false;
