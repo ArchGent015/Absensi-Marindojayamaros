@@ -319,6 +319,33 @@
         linear-gradient(to bottom, rgba(186, 230, 253, 0.06) 1px, transparent 1px);
       background-size: 40px 40px;
     }
+    body.visitor-mode #btn-open-qr-scanner,
+    body.visitor-mode #btn-bottom-qr-scan,
+    body.visitor-mode #btn-open-bulk-att,
+    body.visitor-mode #btn-save-cloud-now,
+    body.visitor-mode #btn-toggle-ot-break-main,
+    body.visitor-mode #btn-add-employee,
+    body.visitor-mode #btn-reset-demo,
+    body.visitor-mode #btn-open-settings,
+    body.visitor-mode #btn-open-firebase,
+    body.visitor-mode #btn-dash-go-qr,
+    body.visitor-mode #btn-dash-go-bulk,
+    body.visitor-mode [data-action="edit-emp"],
+    body.visitor-mode [data-action="delete-emp"],
+    body.visitor-mode [data-action="toggle-emp-ot-break"] {
+      display: none !important;
+    }
+    body.visitor-mode #attendance-list-wrap [data-action="set-present"],
+    body.visitor-mode #attendance-list-wrap [data-action="set-checkin"],
+    body.visitor-mode #attendance-list-wrap [data-action="set-checkout"],
+    body.visitor-mode #attendance-list-wrap [data-action="set-workhours"],
+    body.visitor-mode #attendance-list-wrap [data-action="set-overtime"] {
+      pointer-events: none !important;
+      opacity: 0.78;
+    }
+    body.visitor-mode #mobile-bottom-nav {
+      grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    }
   </style>
 </head>
 <body class="bg-slate-100/70 text-slate-800 min-h-screen">
@@ -332,7 +359,7 @@
           <img id="login-logo-img" alt="Logo PT Marindo Jaya Maros" class="hidden w-full h-full object-contain" />
           <svg id="login-logo-fallback" class="w-7 h-7 text-[#0284c7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
         </div>
-        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">PT MARINDO JAYA MAROS</h1>
+        <h1 class="font-extrabold text-lg sm:text-xl tracking-tight text-white">MARINDO JAYA MAROS</h1>
         <p class="text-[11px] text-sky-200 mt-0.5">Sistem Absensi &amp; Penggajian Karyawan</p>
       </div>
 
@@ -473,7 +500,28 @@
 
     <!-- Main Workspace -->
     <main id="main-workspace" class="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-16 pb-24 lg:py-6">
-      <div class="max-w-6xl mx-auto">
+      <div class="max-w-6xl mx-auto space-y-4">
+        <!-- Global Warehouse / Location Switcher -->
+        <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm px-3 py-2.5 sm:px-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2 no-print">
+          <div class="flex items-center gap-2 text-xs font-semibold text-slate-600">
+            <i data-lucide="warehouse" class="w-4 h-4 text-[#0284c7] shrink-0"></i>
+            <span>Lokasi / Gudang Aktif:</span>
+          </div>
+          <div id="global-location-switcher" class="grid grid-cols-3 sm:flex items-center gap-1.5">
+            <button type="button" data-loc="all" class="loc-switch-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5">
+              <span>Semua</span>
+              <span id="loc-count-all" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white/20">0</span>
+            </button>
+            <button type="button" data-loc="Gudang I" class="loc-switch-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5">
+              <span>Gudang I</span>
+              <span id="loc-count-g1" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700">0</span>
+            </button>
+            <button type="button" data-loc="Gudang II" class="loc-switch-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5">
+              <span>Gudang II</span>
+              <span id="loc-count-g2" class="px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-slate-200 text-slate-700">0</span>
+            </button>
+          </div>
+        </div>
 
         <!-- TAB 0: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel space-y-5">
@@ -988,9 +1036,18 @@
       </div>
       <form id="employee-form" class="space-y-4">
         <input type="hidden" id="emp-id" />
-        <div>
-          <label for="emp-code" class="block text-xs font-semibold text-slate-700 mb-1">ID Karyawan</label>
-          <input type="text" id="emp-code" required placeholder="Contoh: II.001" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="emp-location" class="block text-xs font-semibold text-slate-700 mb-1">Lokasi / Gudang</label>
+            <select id="emp-location" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-sm font-medium focus:outline-none focus:ring-2 focus:ring-emerald-500">
+              <option value="Gudang I">Gudang I</option>
+              <option value="Gudang II">Gudang II</option>
+            </select>
+          </div>
+          <div>
+            <label for="emp-code" class="block text-xs font-semibold text-slate-700 mb-1">ID Karyawan</label>
+            <input type="text" id="emp-code" required placeholder="Contoh: II.001" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm uppercase focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          </div>
         </div>
         <div>
           <label for="emp-name" class="block text-xs font-semibold text-slate-700 mb-1">Nama Lengkap</label>
@@ -1355,7 +1412,7 @@
         const today = getTodayStr();
         const sat = getWeekSaturday(today);
 
-        const employees = [{"id": "emp-1", "name": "DINA", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-2", "name": "ERNA", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-3", "name": "HADIRA", "role": "Karyawan Harian", "dailyRate": 85000}, {"id": "emp-4", "name": "HANIA", "role": "Karyawan Harian", "dailyRate": 70000}, {"id": "emp-5", "name": "LIA", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-6", "name": "MARI", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-7", "name": "MELI", "role": "Karyawan Harian", "dailyRate": 85000}, {"id": "emp-8", "name": "MERI", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-9", "name": "MULI B", "role": "Karyawan Harian", "dailyRate": 100000}, {"id": "emp-10", "name": "MULIATI", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-11", "name": "NADIA", "role": "Karyawan Harian", "dailyRate": 75000}, {"id": "emp-12", "name": "RAMLAH", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-13", "name": "SALMA", "role": "Karyawan Harian", "dailyRate": 75000}, {"id": "emp-14", "name": "SAMSIAH", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-15", "name": "SUMI", "role": "Karyawan Harian", "dailyRate": 90000}, {"id": "emp-16", "name": "WULAN", "role": "Karyawan Harian", "dailyRate": 90000}, {"id": "emp-17", "name": "NONI", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-18", "name": "FIRDA", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-19", "name": "JUMARIAH", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-20", "name": "ROSMA", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-21", "name": "MALA", "role": "Karyawan Harian", "dailyRate": 60000}, {"id": "emp-22", "name": "FATIMA", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-23", "name": "JULI", "role": "Karyawan Harian", "dailyRate": 70000}, {"id": "emp-24", "name": "DIANA", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-25", "name": "MAYA", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-26", "name": "MISDAR", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-27", "name": "SAMSIAH B", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-28", "name": "HARMIA", "role": "Karyawan Harian", "dailyRate": 65000}, {"id": "emp-29", "name": "HASNA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-30", "name": "KASMA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-31", "name": "MIRNA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-32", "name": "RAODAH", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-33", "name": "ADEL", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-34", "name": "RISA", "role": "Karyawan Harian", "dailyRate": 55000}, {"id": "emp-35", "name": "HILDA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-36", "name": "MAYA B", "role": "Karyawan Harian", "dailyRate": 55000}, {"id": "emp-37", "name": "NADIA B", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-38", "name": "HAYATI", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-39", "name": "RIA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-40", "name": "ROS", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-41", "name": "WANA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-42", "name": "SUKMA", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-43", "name": "NUAR", "role": "Karyawan Harian", "dailyRate": 90000}, {"id": "emp-44", "name": "FADIL", "role": "Karyawan Harian", "dailyRate": 85000}, {"id": "emp-45", "name": "REZA", "role": "Karyawan Harian", "dailyRate": 80000}, {"id": "emp-46", "name": "ALIP", "role": "Karyawan Harian", "dailyRate": 55000}, {"id": "emp-47", "name": "AGUS", "role": "Karyawan Harian", "dailyRate": 60000}, {"id": "emp-48", "name": "ADRI", "role": "Karyawan Harian", "dailyRate": 60000}, {"id": "emp-49", "name": "AKBAR", "role": "Karyawan Harian", "dailyRate": 55000}, {"id": "emp-50", "name": "SALDI", "role": "Karyawan Harian", "dailyRate": 55000}, {"id": "emp-51", "name": "FATIR", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-52", "name": "ARMIN", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-53", "name": "FERDI", "role": "Karyawan Harian", "dailyRate": 50000}, {"id": "emp-54", "name": "RIVAL", "role": "Karyawan Harian", "dailyRate": 55000}];
+        const employees = [{"id": "emp-1", "name": "DINA", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.008"}, {"id": "emp-2", "name": "ERNA", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.009"}, {"id": "emp-3", "name": "HADIRA", "role": "Karyawan Harian", "dailyRate": 85000, "location": "Gudang II", "empCode": "II.015"}, {"id": "emp-4", "name": "HANIA", "role": "Karyawan Harian", "dailyRate": 70000, "location": "Gudang II", "empCode": "II.016"}, {"id": "emp-5", "name": "LIA", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.024"}, {"id": "emp-6", "name": "MARI", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.026"}, {"id": "emp-7", "name": "MELI", "role": "Karyawan Harian", "dailyRate": 85000, "location": "Gudang II", "empCode": "II.029"}, {"id": "emp-8", "name": "MERI", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.030"}, {"id": "emp-9", "name": "MULI B", "role": "Karyawan Harian", "dailyRate": 100000, "location": "Gudang II", "empCode": "II.033"}, {"id": "emp-10", "name": "MULIATI", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.034"}, {"id": "emp-11", "name": "NADIA", "role": "Karyawan Harian", "dailyRate": 75000, "location": "Gudang II", "empCode": "II.035"}, {"id": "emp-12", "name": "RAMLAH", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.039"}, {"id": "emp-13", "name": "SALMA", "role": "Karyawan Harian", "dailyRate": 75000, "location": "Gudang II", "empCode": "II.048"}, {"id": "emp-14", "name": "SAMSIAH", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.049"}, {"id": "emp-15", "name": "SUMI", "role": "Karyawan Harian", "dailyRate": 90000, "location": "Gudang II", "empCode": "II.052"}, {"id": "emp-16", "name": "WULAN", "role": "Karyawan Harian", "dailyRate": 90000, "location": "Gudang II", "empCode": "II.054"}, {"id": "emp-17", "name": "NONI", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang I", "empCode": "I.008"}, {"id": "emp-18", "name": "FIRDA", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.014"}, {"id": "emp-19", "name": "JUMARIAH", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.022"}, {"id": "emp-20", "name": "ROSMA", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.046"}, {"id": "emp-21", "name": "MALA", "role": "Karyawan Harian", "dailyRate": 60000, "location": "Gudang II", "empCode": "II.025"}, {"id": "emp-22", "name": "FATIMA", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang I", "empCode": "I.003"}, {"id": "emp-23", "name": "JULI", "role": "Karyawan Harian", "dailyRate": 70000, "location": "Gudang I", "empCode": "I.007"}, {"id": "emp-24", "name": "DIANA", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.007"}, {"id": "emp-25", "name": "MAYA", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.027"}, {"id": "emp-26", "name": "MISDAR", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.032"}, {"id": "emp-27", "name": "SAMSIAH B", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.050"}, {"id": "emp-28", "name": "HARMIA", "role": "Karyawan Harian", "dailyRate": 65000, "location": "Gudang II", "empCode": "II.017"}, {"id": "emp-29", "name": "HASNA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.018"}, {"id": "emp-30", "name": "KASMA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.023"}, {"id": "emp-31", "name": "MIRNA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.031"}, {"id": "emp-32", "name": "RAODAH", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.040"}, {"id": "emp-33", "name": "ADEL", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang I", "empCode": "I.001"}, {"id": "emp-34", "name": "RISA", "role": "Karyawan Harian", "dailyRate": 55000, "location": "Gudang II", "empCode": "II.043"}, {"id": "emp-35", "name": "HILDA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.020"}, {"id": "emp-36", "name": "MAYA B", "role": "Karyawan Harian", "dailyRate": 55000, "location": "Gudang II", "empCode": "II.028"}, {"id": "emp-37", "name": "NADIA B", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.036"}, {"id": "emp-38", "name": "HAYATI", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.019"}, {"id": "emp-39", "name": "RIA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.042"}, {"id": "emp-40", "name": "ROS", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.045"}, {"id": "emp-41", "name": "WANA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.053"}, {"id": "emp-42", "name": "SUKMA", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.051"}, {"id": "emp-43", "name": "NUAR", "role": "Karyawan Harian", "dailyRate": 90000, "location": "Gudang II", "empCode": "II.038"}, {"id": "emp-44", "name": "FADIL", "role": "Karyawan Harian", "dailyRate": 85000, "location": "Gudang II", "empCode": "II.010"}, {"id": "emp-45", "name": "REZA", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang II", "empCode": "II.041"}, {"id": "emp-46", "name": "ALIP", "role": "Karyawan Harian", "dailyRate": 55000, "location": "Gudang II", "empCode": "II.005"}, {"id": "emp-47", "name": "AGUS", "role": "Karyawan Harian", "dailyRate": 60000, "location": "Gudang II", "empCode": "II.003"}, {"id": "emp-48", "name": "ADRI", "role": "Karyawan Harian", "dailyRate": 60000, "location": "Gudang II", "empCode": "II.002"}, {"id": "emp-49", "name": "AKBAR", "role": "Karyawan Harian", "dailyRate": 55000, "location": "Gudang II", "empCode": "II.004"}, {"id": "emp-50", "name": "SALDI", "role": "Karyawan Harian", "dailyRate": 55000, "location": "Gudang II", "empCode": "II.047"}, {"id": "emp-51", "name": "FATIR", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.012"}, {"id": "emp-52", "name": "ARMIN", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang II", "empCode": "II.006"}, {"id": "emp-53", "name": "FERDI", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang I", "empCode": "I.004"}, {"id": "emp-54", "name": "RIVAL", "role": "Karyawan Harian", "dailyRate": 55000, "location": "Gudang II", "empCode": "II.044"}, {"id": "emp-55", "name": "AHMAD", "role": "Karyawan Harian", "dailyRate": 150000, "location": "Gudang I", "empCode": "I.002"}, {"id": "emp-56", "name": "ILLING RAMLI", "role": "Karyawan Harian", "dailyRate": 150000, "location": "Gudang I", "empCode": "I.006"}, {"id": "emp-57", "name": "SAMSIR", "role": "Karyawan Harian", "dailyRate": 150000, "location": "Gudang I", "empCode": "I.013"}, {"id": "emp-58", "name": "HAWANIA", "role": "Karyawan Harian", "dailyRate": 70000, "location": "Gudang I", "empCode": "I.005"}, {"id": "emp-59", "name": "NUR FADILLAH", "role": "Karyawan Harian", "dailyRate": 150000, "location": "Gudang I", "empCode": "I.009"}, {"id": "emp-60", "name": "SAHRUL", "role": "Karyawan Harian", "dailyRate": 130000, "location": "Gudang I", "empCode": "I.011"}, {"id": "emp-61", "name": "RISNAWATI", "role": "Karyawan Harian", "dailyRate": 130000, "location": "Gudang I", "empCode": "I.010"}, {"id": "emp-62", "name": "SUNGGU", "role": "Karyawan Harian", "dailyRate": 80000, "location": "Gudang I", "empCode": "I.014"}, {"id": "emp-63", "name": "SAIPUL", "role": "Karyawan Harian", "dailyRate": 50000, "location": "Gudang I", "empCode": "I.012"}];
 
         const attendance = {};
         ensureEmployeeCodes(employees);
@@ -1372,15 +1429,18 @@
           employees,
           attendance,
           activeTab: 'dashboard',
+          selectedLocation: 'all',
           selectedDate: today,
           selectedWeekSat: sat,
           selectedSlipEmpId: 'emp-33',
-          deductOvertimeBreak: true
+          deductOvertimeBreak: true,
+          gudang1SeedApplied_20261216: true
         };
       }
 
-      function formatEmpCode(num) {
-        return 'II.' + String(num).padStart(3, '0');
+      function formatEmpCode(num, location = 'Gudang II') {
+        const prefix = location === 'Gudang I' ? 'I.' : 'II.';
+        return prefix + String(num).padStart(3, '0');
       }
 
       function ensureEmployeeCodes(employees) {
@@ -1388,32 +1448,159 @@
         const sorted = [...employees].sort((a, b) =>
           (a.name || '').localeCompare(b.name || '', 'id', { sensitivity: 'base' })
         );
-        let maxNum = 0;
+        let maxG1 = 0;
+        let maxG2 = 0;
         sorted.forEach((emp) => {
+          if (!emp.location) {
+            emp.location = /^I\./i.test(String(emp.empCode || '')) ? 'Gudang I' : 'Gudang II';
+          }
           const m = String(emp.empCode || '').match(/(\d+)$/);
           if (m) {
-            maxNum = Math.max(maxNum, parseInt(m[1], 10));
+            const n = parseInt(m[1], 10);
+            if (emp.location === 'Gudang I') maxG1 = Math.max(maxG1, n);
+            else maxG2 = Math.max(maxG2, n);
           }
         });
-        sorted.forEach((emp, idx) => {
+        sorted.forEach((emp) => {
           if (!emp.empCode) {
-            const candidate = idx + 1;
-            const num = candidate > maxNum ? candidate : ++maxNum;
-            emp.empCode = formatEmpCode(num);
-            if (num > maxNum) maxNum = num;
+            if (emp.location === 'Gudang I') {
+              maxG1 += 1;
+              emp.empCode = formatEmpCode(maxG1, 'Gudang I');
+            } else {
+              maxG2 += 1;
+              emp.empCode = formatEmpCode(maxG2, 'Gudang II');
+            }
           }
         });
       }
 
-      function getNextEmployeeCode(employees) {
-        let maxNum = 0;
-        (employees || []).forEach((emp) => {
-          const m = String(emp.empCode || '').match(/(\d+)$/);
-          if (m) {
-            maxNum = Math.max(maxNum, parseInt(m[1], 10));
+      const GUDANG1_SEED_20261216 = [
+        { name: 'AHMAD', dailyRate: 150000 },
+        { name: 'ILLING RAMLI', dailyRate: 150000 },
+        { name: 'SAMSIR', dailyRate: 150000 },
+        { name: 'FERDI', dailyRate: 50000 },
+        { name: 'NONI', dailyRate: 65000 },
+        { name: 'HAWANIA', dailyRate: 70000 },
+        { name: 'FATIMA', dailyRate: 65000 },
+        { name: 'NUR FADILLAH', dailyRate: 150000 },
+        { name: 'SAHRUL', dailyRate: 130000 },
+        { name: 'RISNAWATI', dailyRate: 130000 },
+        { name: 'JULI', dailyRate: 70000 },
+        { name: 'ADEL', dailyRate: 50000 },
+        { name: 'SUNGGU', dailyRate: 80000 },
+        { name: 'SAIPUL', dailyRate: 50000 }
+      ];
+
+      function applyGudang1SeedMigration(targetState) {
+        if (!targetState || !Array.isArray(targetState.employees) || targetState.gudang1SeedApplied_20261216) {
+          return false;
+        }
+        GUDANG1_SEED_20261216.forEach((item, idx) => {
+          const norm = item.name.trim().toLowerCase();
+          const existing = targetState.employees.find((e) => String(e.name || '').trim().replace(/\s+/g, ' ').toLowerCase() === norm);
+          if (existing) {
+            existing.location = 'Gudang I';
+            existing.dailyRate = item.dailyRate;
+            if (!/^I\./i.test(String(existing.empCode || ''))) {
+              existing.empCode = getNextEmployeeCode(targetState.employees, 'Gudang I');
+            }
+          } else {
+            const code = getNextEmployeeCode(targetState.employees, 'Gudang I');
+            targetState.employees.push({
+              id: 'emp-g1-' + (Date.now() + idx),
+              empCode: code,
+              name: item.name,
+              role: 'Karyawan Harian',
+              dailyRate: item.dailyRate,
+              location: 'Gudang I'
+            });
           }
         });
-        return formatEmpCode(maxNum + 1);
+        ensureEmployeeCodes(targetState.employees);
+        targetState.gudang1SeedApplied_20261216 = true;
+        return true;
+      }
+
+      function getNextEmployeeCode(employees, location = 'Gudang II') {
+        let maxNum = 0;
+        const prefixRegex = location === 'Gudang I' ? /^I\./i : /^II\./i;
+        (employees || []).forEach((emp) => {
+          const empLoc = emp.location || (/^I\./i.test(String(emp.empCode || '')) ? 'Gudang I' : 'Gudang II');
+          if (empLoc === location || prefixRegex.test(String(emp.empCode || ''))) {
+            const m = String(emp.empCode || '').match(/(\d+)$/);
+            if (m) {
+              maxNum = Math.max(maxNum, parseInt(m[1], 10));
+            }
+          }
+        });
+        return formatEmpCode(maxNum + 1, location);
+      }
+
+      function getFilteredEmployeesByLocation() {
+        const sorted = getSortedEmployees();
+        const loc = state.selectedLocation || 'all';
+        if (loc === 'Gudang I' || loc === 'Gudang II') {
+          return sorted.filter((emp) => (emp.location || 'Gudang II') === loc);
+        }
+        return sorted;
+      }
+
+      function getLocationLabel() {
+        const loc = state.selectedLocation || 'all';
+        return loc === 'all' ? 'Semua Gudang' : loc;
+      }
+
+      function normalizeEmpName(name) {
+        return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
+      }
+
+      function findDuplicateEmployeeByName(name, excludeEmpId = '') {
+        const norm = normalizeEmpName(name);
+        if (!norm) return null;
+        return state.employees.find((e) => e.id !== excludeEmpId && normalizeEmpName(e.name) === norm) || null;
+      }
+
+      function findPresentDuplicateOnDate(emp, dateStr) {
+        if (!emp) return null;
+        const norm = normalizeEmpName(emp.name);
+        if (!norm) return null;
+        const dayRecs = state.attendance[dateStr] || {};
+        for (const other of state.employees) {
+          if (other.id === emp.id) continue;
+          if (normalizeEmpName(other.name) === norm) {
+            const rec = dayRecs[other.id];
+            if (rec && rec.present) {
+              return { emp: other, rec };
+            }
+          }
+        }
+        return null;
+      }
+
+      function renderLocationSwitcher() {
+        const loc = state.selectedLocation || 'all';
+        const totalAll = state.employees.length;
+        const totalG1 = state.employees.filter((e) => (e.location || 'Gudang II') === 'Gudang I').length;
+        const totalG2 = state.employees.filter((e) => (e.location || 'Gudang II') === 'Gudang II').length;
+        const cAll = document.getElementById('loc-count-all');
+        const cG1 = document.getElementById('loc-count-g1');
+        const cG2 = document.getElementById('loc-count-g2');
+        if (cAll) cAll.textContent = String(totalAll);
+        if (cG1) cG1.textContent = String(totalG1);
+        if (cG2) cG2.textContent = String(totalG2);
+
+        document.querySelectorAll('.loc-switch-btn').forEach((btn) => {
+          const active = btn.dataset.loc === loc;
+          btn.className = active
+            ? 'loc-switch-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 bg-[#0a182b] text-white shadow-sm'
+            : 'loc-switch-btn px-2.5 py-1.5 rounded-xl text-[11px] sm:text-xs font-semibold transition-all inline-flex items-center justify-center gap-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700';
+          const badge = btn.querySelector('span:last-child');
+          if (badge) {
+            badge.className = active
+              ? 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white/20 text-white'
+              : 'px-1.5 py-0.5 rounded-md text-[10px] font-bold bg-white text-slate-700';
+          }
+        });
       }
 
       function loadState() {
@@ -1430,6 +1617,7 @@
                 };
               }
               ensureEmployeeCodes(parsed.employees);
+              applyGudang1SeedMigration(parsed);
               return parsed;
             }
           }
@@ -1440,6 +1628,7 @@
       }
 
       function saveState(skipCloud = false) {
+        if (isVisitorUser()) return;
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
@@ -1570,6 +1759,7 @@
       }
 
       function pushStateToFirebase(showSuccessToast = false) {
+        if (isVisitorUser()) return Promise.resolve(false);
         if (!firebaseDb || !isFirebaseConnected) return Promise.resolve(false);
         updateCloudSyncIndicator('syncing');
         const payload = {
@@ -1577,6 +1767,7 @@
           employees: state.employees,
           attendance: state.attendance,
           deductOvertimeBreak: state.deductOvertimeBreak !== false,
+          gudang1SeedApplied_20261216: Boolean(state.gudang1SeedApplied_20261216),
           selectedWeekSat: state.selectedWeekSat,
           updatedAt: Date.now(),
           clientId: CLIENT_ID
@@ -1635,13 +1826,19 @@
               state.employees = data.employees;
               ensureEmployeeCodes(state.employees);
             }
+            state.gudang1SeedApplied_20261216 = Boolean(data.gudang1SeedApplied_20261216);
+            const migratedFromCloud = applyGudang1SeedMigration(state);
             if (data.attendance && typeof data.attendance === 'object') {
               state.attendance = data.attendance;
             }
             if (typeof data.deductOvertimeBreak === 'boolean') {
               state.deductOvertimeBreak = data.deductOvertimeBreak;
             }
-            saveState(true);
+            if (migratedFromCloud && !isVisitorUser()) {
+              saveState(false);
+            } else {
+              saveState(true);
+            }
             renderAll();
             if (!document.getElementById('employee-qr-slip-view').classList.contains('hidden')) {
               checkAndRenderPublicQrSlip(true);
@@ -1880,6 +2077,7 @@
             : 'mobile-nav-btn py-1.5 px-1 rounded-xl flex flex-col items-center justify-center gap-0.5 text-[10px] font-medium text-slate-500 hover:text-slate-900 transition-colors';
         });
 
+        document.body.classList.remove('visitor-mode');
         closeMobileSidebar();
         renderAll();
       }
@@ -1917,7 +2115,8 @@
           const isSat = dayIdx === 6;
 
           const dayRecs = state.attendance[dateStr] || {};
-          const presentNum = state.employees.filter((emp) => dayRecs[emp.id] && dayRecs[emp.id].present).length;
+          const locEmpsForStrip = getFilteredEmployeesByLocation();
+          const presentNum = locEmpsForStrip.filter((emp) => dayRecs[emp.id] && dayRecs[emp.id].present).length;
 
           let cardClass = 'px-0.5 py-1.5 sm:p-2 rounded-xl border text-center transition-all cursor-pointer min-w-0 ';
           if (isSelected) {
@@ -1935,7 +2134,7 @@
               <div class="text-[10px] sm:text-[11px] font-bold uppercase truncate">${DAY_SHORT[dayIdx]}</div>
               <div class="text-xs sm:text-base font-bold leading-tight mt-0.5">${d.getDate()}</div>
               <div class="text-[9px] sm:text-[10px] mt-0.5 truncate ${isSelected ? 'text-white/90' : 'text-slate-500'}">
-                ${isSun ? '+50%' : (isSat ? 'Gajian' : `${presentNum}/${state.employees.length}`)}
+                ${isSun ? '+50%' : (isSat ? 'Gajian' : `${presentNum}/${locEmpsForStrip.length}`)}
               </div>
             </button>
           `;
@@ -1979,7 +2178,7 @@
         let totalOtHours = 0;
         let totalPay = 0;
 
-        const sortedEmployees = getSortedEmployees();
+        const sortedEmployees = getFilteredEmployeesByLocation();
         const qAtt = attSearchQuery.trim().toLowerCase();
         const mobileListEl = document.getElementById('attendance-mobile-list');
         const mobileCards = [];
@@ -2206,7 +2405,8 @@
         let totalOtPay = 0;
         let grandTotal = 0;
 
-        const summaries = getSortedEmployees().map((emp) => {
+        const locPayrollEmps = getFilteredEmployeesByLocation();
+        const summaries = locPayrollEmps.map((emp) => {
           const res = calculateEmployeeWeek(emp, sat);
           totalDays += res.normalDays + res.sundayDays;
           totalSundayDays += res.sundayDays;
@@ -2221,7 +2421,7 @@
         document.getElementById('kpi-overtime-hours').textContent = `${totalOtHours} jam`;
         document.getElementById('kpi-overtime-pay').textContent = `Upah lembur: ${formatRupiah(totalOtPay)}`;
         document.getElementById('kpi-total-payroll').textContent = formatRupiah(grandTotal);
-        document.getElementById('kpi-active-employees').textContent = `${state.employees.length} karyawan terdaftar`;
+        document.getElementById('kpi-active-employees').textContent = `${locPayrollEmps.length} karyawan (${getLocationLabel()})`;
 
         const tbody = document.getElementById('payroll-tbody');
         const mobilePayrollEl = document.getElementById('payroll-mobile-list');
@@ -2299,12 +2499,12 @@
           return;
         }
 
-        const sortedSlipInit = getSortedEmployees();
+        const sortedSlipInit = getFilteredEmployeesByLocation();
         if (!sortedSlipInit.some((e) => e.id === state.selectedSlipEmpId)) {
           state.selectedSlipEmpId = sortedSlipInit[0].id;
         }
 
-        const sortedForSlip = getSortedEmployees();
+        const sortedForSlip = getFilteredEmployeesByLocation();
         select.innerHTML = sortedForSlip.map((e) => `
           <option value="${e.id}" ${e.id === state.selectedSlipEmpId ? 'selected' : ''}>${escapeHtml(e.name)} (${escapeHtml(e.role)})</option>
         `).join('');
@@ -2406,7 +2606,7 @@
         const tbody = document.getElementById('employees-tbody');
         const mobileEmpEl = document.getElementById('employees-mobile-list');
         const qEmp = empSearchQuery.trim().toLowerCase();
-        const filteredEmps = getSortedEmployees().filter((emp) =>
+        const filteredEmps = getFilteredEmployeesByLocation().filter((emp) =>
           !qEmp || emp.name.toLowerCase().includes(qEmp) || emp.role.toLowerCase().includes(qEmp) || (emp.empCode || '').toLowerCase().includes(qEmp)
         );
 
@@ -2424,6 +2624,7 @@
               <div class="min-w-0">
                 <div class="flex items-center gap-1.5">
                   <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-semibold shrink-0">${escapeHtml(emp.empCode || emp.id)}</span>
+                  <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${(emp.location || 'Gudang II') === 'Gudang I' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(emp.location || 'Gudang II')}</span>
                   <span class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(emp.name)}</span>
                 </div>
                 <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(emp.role)} &bull; <strong class="text-slate-700">${formatRupiah(emp.dailyRate)}</strong>/hr</div>
@@ -2439,7 +2640,7 @@
         tbody.innerHTML = filteredEmps.map((emp) => `
           <tr class="hover:bg-slate-50/70 transition-colors">
             <td class="py-3.5 px-4 text-center font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(emp.empCode || emp.id)}</td>
-            <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(emp.name)}</td>
+            <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(emp.name)} <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${(emp.location || 'Gudang II') === 'Gudang I' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(emp.location || 'Gudang II')}</span></td>
             <td class="py-3.5 px-4 text-slate-600">${escapeHtml(emp.role)}</td>
             <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${formatRupiah(emp.dailyRate)}</td>
             <td class="py-3.5 px-4 text-emerald-700 whitespace-nowrap">${formatRupiah(emp.dailyRate / 8)} / jam</td>
@@ -2461,18 +2662,19 @@
         const hour = new Date().getHours();
         const greetPrefix = hour < 11 ? 'Selamat Pagi' : (hour < 15 ? 'Selamat Siang' : (hour < 18 ? 'Selamat Sore' : 'Selamat Malam'));
         const activeUser = getAuthenticatedUser();
-        document.getElementById('dash-greeting').textContent = activeUser ? `${greetPrefix}, ${activeUser}!` : `${greetPrefix}!`;
+        document.getElementById('dash-greeting').textContent = activeUser ? `${greetPrefix}, ${activeUser}!${isVisitorUser() ? ' (Mode Lihat Saja)' : ''}` : `${greetPrefix}!`;
         document.getElementById('dash-date-badge').textContent = formatFullDate(today);
         document.getElementById('dash-week-info').textContent = `Periode Aktif: Minggu, ${formatShortDate(sun)} s/d Sabtu, ${formatShortDate(sat)}`;
 
-        const totalEmp = state.employees.length;
+        const locEmployees = getFilteredEmployeesByLocation();
+        const totalEmp = locEmployees.length;
         const todayRecs = state.attendance[today] || {};
         let todayPresent = 0;
         let todayPay = 0;
         let todayHours = 0;
         const todayPresentList = [];
 
-        getSortedEmployees().forEach((emp) => {
+        locEmployees.forEach((emp) => {
           const rec = todayRecs[emp.id];
           const calc = calculateDayPay(emp, today, rec);
           if (calc.present) {
@@ -2492,7 +2694,7 @@
         let weekOtHours = 0;
         let weekOtPay = 0;
         let weekTotalPay = 0;
-        state.employees.forEach((emp) => {
+        locEmployees.forEach((emp) => {
           const sum = calculateEmployeeWeek(emp, sat);
           weekOtHours += sum.totalOvertimeHours;
           weekOtPay += sum.totalOvertimePay;
@@ -2510,7 +2712,7 @@
           const isToday = dateStr === today;
           const isSun = d.getDay() === 0;
           const dayRecs = state.attendance[dateStr] || {};
-          const count = state.employees.filter((e) => dayRecs[e.id] && dayRecs[e.id].present).length;
+          const count = locEmployees.filter((e) => dayRecs[e.id] && dayRecs[e.id].present).length;
           const barPct = totalEmp > 0 ? Math.round((count / totalEmp) * 100) : 0;
           return `
             <button type="button" data-dash-date="${dateStr}" class="w-full text-left group">
@@ -2550,6 +2752,7 @@
 
       function renderAll() {
         renderHeader();
+        renderLocationSwitcher();
         if (state.activeTab === 'dashboard') renderDashboard();
         if (state.activeTab === 'absensi') renderAttendance();
         if (state.activeTab === 'penggajian') renderPayroll();
@@ -2570,9 +2773,12 @@
       }
 
       function openEmployeeModal(emp = null) {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
         document.getElementById('employee-modal-title').textContent = emp ? 'Edit Karyawan' : 'Tambah Karyawan Baru';
         document.getElementById('emp-id').value = emp ? emp.id : '';
-        document.getElementById('emp-code').value = emp ? (emp.empCode || '') : getNextEmployeeCode(state.employees);
+        const defaultLoc = emp ? (emp.location || 'Gudang II') : (state.selectedLocation === 'Gudang I' ? 'Gudang I' : 'Gudang II');
+        document.getElementById('emp-location').value = defaultLoc;
+        document.getElementById('emp-code').value = emp ? (emp.empCode || '') : getNextEmployeeCode(state.employees, defaultLoc);
         document.getElementById('emp-name').value = emp ? emp.name : '';
         document.getElementById('emp-role').value = emp ? emp.role : '';
         document.getElementById('emp-rate').value = emp ? emp.dailyRate : 150000;
@@ -2595,6 +2801,7 @@
       }
 
       function openSettingsModal() {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
         document.getElementById('company-name-input').value = state.company.name || '';
         document.getElementById('company-address-input').value = state.company.address || '';
         document.getElementById('company-signer-input').value = state.company.signer || '';
@@ -2614,7 +2821,7 @@
         const sat = state.selectedWeekSat;
         const sun = addDays(sat, -6);
         const headers = ['Nama', 'Jabatan', 'Gaji Harian', 'Hari Normal', 'Jam Normal', 'Upah Normal', 'Hari Minggu', 'Jam Minggu', 'Upah Minggu (+50%)', 'Jam Lembur', 'Upah Lembur', 'Total Gaji'];
-        const rows = getSortedEmployees().map((emp) => {
+        const rows = getFilteredEmployeesByLocation().map((emp) => {
           const s = calculateEmployeeWeek(emp, sat);
           return [
             `"${emp.name.replace(/"/g, '""')}"`,
@@ -2636,7 +2843,8 @@
         const url = URL.createObjectURL(blob);
         const a = document.createElement('a');
         a.href = url;
-        a.download = `penggajian_${sun}_sd_${sat}.csv`;
+        const locSlug = (state.selectedLocation || 'all').toLowerCase().replace(/\s+/g, '_');
+        a.download = `penggajian_${locSlug}_${sun}_sd_${sat}.csv`;
         document.body.appendChild(a);
         a.click();
         a.remove();
@@ -2660,9 +2868,10 @@
           </th>`;
         }).join('');
 
-        const rowsHtml = state.employees.length === 0
+        const locPrintAttEmps = getFilteredEmployeesByLocation();
+        const rowsHtml = locPrintAttEmps.length === 0
           ? `<tr><td colspan="11" class="py-6 text-center text-slate-500 border border-slate-300">Belum ada data karyawan.</td></tr>`
-          : getSortedEmployees().map((emp, idx) => {
+          : locPrintAttEmps.map((emp, idx) => {
               let totalPresentDays = 0;
               let totalWorkHours = 0;
               let totalOtHours = 0;
@@ -2824,6 +3033,7 @@
       });
 
       document.getElementById('btn-save-cloud-now').addEventListener('click', () => {
+        if (isVisitorUser()) return;
         const active = document.activeElement;
         if (active && active.closest && active.closest('#attendance-list-wrap')) {
           active.blur();
@@ -2848,6 +3058,7 @@
       });
 
       document.getElementById('attendance-list-wrap').addEventListener('click', (e) => {
+        if (isVisitorUser()) return;
         const breakBtn = e.target.closest('[data-action="toggle-emp-ot-break"]');
         if (breakBtn) {
           const empId = breakBtn.dataset.emp;
@@ -2889,6 +3100,12 @@
         }
         const prev = state.attendance[state.selectedDate][empId] || { present: false, workHours: 0, overtimeHours: 0 };
         if (val) {
+          const empObj = state.employees.find((x) => x.id === empId);
+          const dupAtt = findPresentDuplicateOnDate(empObj, state.selectedDate);
+          if (dupAtt) {
+            showToast(`Ditolak: ${empObj.name} sudah hadir hari ini di ${dupAtt.emp.location || 'Gudang II'} (${dupAtt.emp.empCode || dupAtt.emp.id})!`, 'error');
+            return;
+          }
           state.attendance[state.selectedDate][empId] = {
             ...prev,
             present: true,
@@ -2907,6 +3124,7 @@
       });
 
       document.getElementById('attendance-list-wrap').addEventListener('change', (e) => {
+        if (isVisitorUser()) { renderAttendance(); return; }
         const checkInInput = e.target.closest('[data-action="set-checkin"]');
         if (checkInInput) {
           const empId = checkInInput.dataset.emp;
@@ -2927,6 +3145,14 @@
             if (document.activeElement !== checkInInput) {
               renderAttendance();
             }
+            return;
+          }
+          const empInObj = state.employees.find((x) => x.id === empId);
+          const dupIn = findPresentDuplicateOnDate(empInObj, state.selectedDate);
+          if (dupIn) {
+            checkInInput.value = '';
+            showToast(`Ditolak: ${empInObj.name} sudah hadir hari ini di ${dupIn.emp.location || 'Gudang II'} (${dupIn.emp.empCode || dupIn.emp.id})!`, 'error');
+            renderAttendance();
             return;
           }
           const evalIn = evaluateCheckInTime(rawVal);
@@ -2977,6 +3203,14 @@
             if (document.activeElement !== checkOutInput) {
               renderAttendance();
             }
+            return;
+          }
+          const empOutObj = state.employees.find((x) => x.id === empId);
+          const dupOut = findPresentDuplicateOnDate(empOutObj, state.selectedDate);
+          if (dupOut) {
+            checkOutInput.value = '';
+            showToast(`Ditolak: ${empOutObj.name} sudah hadir hari ini di ${dupOut.emp.location || 'Gudang II'} (${dupOut.emp.empCode || dupOut.emp.id})!`, 'error');
+            renderAttendance();
             return;
           }
           const effectiveIn = prev.checkInTime || '08:00';
@@ -3119,25 +3353,40 @@
       document.getElementById('btn-cancel-employee-modal').addEventListener('click', closeEmployeeModal);
       document.getElementById('emp-rate').addEventListener('input', updateRatePreview);
 
+      document.getElementById('emp-location').addEventListener('change', (e) => {
+        const id = document.getElementById('emp-id').value.trim();
+        if (!id) {
+          document.getElementById('emp-code').value = getNextEmployeeCode(state.employees, e.target.value);
+        }
+      });
+
       document.getElementById('employee-form').addEventListener('submit', (e) => {
         e.preventDefault();
         const id = document.getElementById('emp-id').value.trim();
-        const empCode = (document.getElementById('emp-code').value.trim() || getNextEmployeeCode(state.employees)).toUpperCase();
+        const location = document.getElementById('emp-location').value || 'Gudang II';
+        const empCode = (document.getElementById('emp-code').value.trim() || getNextEmployeeCode(state.employees, location)).toUpperCase();
         const name = document.getElementById('emp-name').value.trim();
         const role = document.getElementById('emp-role').value.trim();
         const dailyRate = Math.max(1000, Number(document.getElementById('emp-rate').value) || 0);
 
         if (!name || !role) return;
 
+        const dupEmp = findDuplicateEmployeeByName(name, id);
+        if (dupEmp) {
+          showToast(`Nama "${name}" sudah terdaftar di ${dupEmp.location || 'Gudang II'} (${dupEmp.empCode || dupEmp.id})!`, 'error');
+          document.getElementById('emp-name').focus();
+          return;
+        }
+
         if (id) {
           const idx = state.employees.findIndex((emp) => emp.id === id);
           if (idx !== -1) {
-            state.employees[idx] = { ...state.employees[idx], empCode, name, role, dailyRate };
+            state.employees[idx] = { ...state.employees[idx], location, empCode, name, role, dailyRate };
           }
           showToast('Data karyawan diperbarui');
         } else {
           const newId = 'emp-' + Date.now();
-          state.employees.push({ id: newId, empCode, name, role, dailyRate });
+          state.employees.push({ id: newId, location, empCode, name, role, dailyRate });
           showToast('Karyawan baru ditambahkan');
         }
         saveState();
@@ -3170,6 +3419,7 @@
       });
 
       document.getElementById('btn-reset-demo').addEventListener('click', () => {
+        if (isVisitorUser()) return;
         openConfirm(
           'Reset Data Contoh',
           'Kembalikan data karyawan dan absensi minggu ini ke data contoh awal?',
@@ -3212,7 +3462,7 @@
         const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
         const weekDates = getWeekDatesFromSaturday(sat);
         const sun = weekDates[0];
-        const sortedEmployees = getSortedEmployees();
+        const sortedEmployees = getFilteredEmployeesByLocation();
 
         const dayHeaders = weekDates.map((dateStr) => {
           const d = parseDateStr(dateStr);
@@ -3655,6 +3905,16 @@
         }
 
         // Mode Absen Jam Masuk
+        const dupQr = findPresentDuplicateOnDate(emp, state.selectedDate);
+        if (dupQr) {
+          playScanBeep(true);
+          showQrStatus(
+            `Ditolak (dobel gudang): ${emp.name} sudah hadir hari ini di ${dupQr.emp.location || 'Gudang II'} (${dupQr.emp.empCode || dupQr.emp.id}).`,
+            false
+          );
+          showToast(`${emp.name} sudah hadir di ${dupQr.emp.location || 'Gudang II'}`, 'error');
+          return;
+        }
         if (prev.present && prev.checkInTime) {
           showQrStatus(
             `Sudah absen masuk: ${emp.name} sudah tercatat masuk pukul ${prev.checkInTime}. Pilih mode "Absen Jam Pulang" untuk scan pulang.`,
@@ -3776,6 +4036,7 @@
       }
 
       function toggleOvertimeBreak() {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
         state.deductOvertimeBreak = state.deductOvertimeBreak === false;
         const dayRecs = state.attendance[state.selectedDate] || {};
         Object.keys(dayRecs).forEach((empId) => {
@@ -3798,6 +4059,7 @@
       }
 
       function openQrScannerModal() {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
         unlockScanAudio();
         document.getElementById('qr-scanner-date-label').textContent =
           `Tanggal absensi aktif: ${formatFullDate(state.selectedDate)}`;
@@ -3857,7 +4119,7 @@
             urlNote.innerHTML = `<strong>Info Scan HP Karyawan:</strong> Saat ini aplikasi berjalan secara lokal (tanpa alamat <code>https://</code>). Agar kamera HP karyawan dapat langsung membuka slip gaji saat scan, hosting aplikasi secara online atau isi <strong>URL Aplikasi Online</strong> di Pengaturan Info Usaha.`;
           }
         }
-        const sortedEmployees = getSortedEmployees();
+        const sortedEmployees = getFilteredEmployeesByLocation();
         if (sortedEmployees.length === 0) {
           container.innerHTML = '<p class="col-span-full text-center text-slate-500 py-8">Belum ada data karyawan.</p>';
         } else {
@@ -3962,7 +4224,7 @@
       function openSlips6UpModal() {
         const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
         const sun = addDays(sat, -6);
-        const sortedEmployees = getSortedEmployees();
+        const sortedEmployees = getFilteredEmployeesByLocation();
         const totalPages = Math.ceil(sortedEmployees.length / 21) || 1;
 
         document.getElementById('slips-6up-subtitle').textContent =
@@ -4082,7 +4344,7 @@
       function openPayrollRecapPrint() {
         const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
         const sun = addDays(sat, -6);
-        const sortedEmployees = getSortedEmployees();
+        const sortedEmployees = getFilteredEmployeesByLocation();
         const summaries = sortedEmployees.map((emp) => calculateEmployeeWeek(emp, sat));
 
         let totNormalDays = 0;
@@ -4378,6 +4640,7 @@
       }
 
       function openFirebaseModal() {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
         const cfg = loadFirebaseConfig();
         document.getElementById('firebase-config-input').value = cfg ? JSON.stringify(cfg, null, 2) : '';
         updateFirebaseStatusUI(isFirebaseConnected);
@@ -4423,9 +4686,10 @@
 
       const AUTH_SESSION_KEY = 'marindo_auth_user_v1';
       const AUTHORIZED_USERS = [
-        { username: 'Raihan', password: 'Raihan123' },
-        { username: 'ArchGent', password: 'Olahraga98' },
-        { username: 'Syachrul', password: 'Alulmatasapi' }
+        { username: 'Raihan', password: 'Raihan123', role: 'admin' },
+        { username: 'ArchGent', password: 'Olahraga98', role: 'admin' },
+        { username: 'Syachrul', password: 'Alulmatasapi', role: 'admin' },
+        { username: 'Herman', password: 'Herman888', role: 'visitor' }
       ];
 
       function getAuthenticatedUser() {
@@ -4434,6 +4698,17 @@
         } catch (e) {
           return null;
         }
+      }
+
+      function getAuthenticatedUserObj() {
+        const u = getAuthenticatedUser();
+        if (!u) return null;
+        return AUTHORIZED_USERS.find((x) => x.username.toLowerCase() === u.toLowerCase()) || null;
+      }
+
+      function isVisitorUser() {
+        const obj = getAuthenticatedUserObj();
+        return Boolean(obj && obj.role === 'visitor');
       }
 
       (function initCompanyLogos() {
@@ -4471,11 +4746,15 @@
           if (floatBtn) { floatBtn.classList.add('hidden'); floatBtn.style.display = 'none'; }
           if (window.lucide) window.lucide.createIcons();
         } else {
+          const visitor = isVisitorUser();
+          document.body.classList.toggle('visitor-mode', visitor);
           if (loginScreen) loginScreen.classList.add('hidden');
           if (appShell) appShell.classList.remove('hidden');
           if (floatBtn) { floatBtn.classList.remove('hidden'); floatBtn.style.display = ''; }
           const logoutLabel = document.getElementById('logout-user-label');
-          if (logoutLabel) logoutLabel.textContent = `Keluar (${activeUser})`;
+          if (logoutLabel) logoutLabel.textContent = visitor ? `Keluar (${activeUser} • Lihat Saja)` : `Keluar (${activeUser})`;
+          const dashAttBtnText = document.querySelector('#btn-dash-go-absensi span');
+          if (dashAttBtnText) dashAttBtnText.textContent = visitor ? 'Lihat Absensi' : 'Input Absensi';
           applyNavVisibility();
         }
       }
@@ -4526,7 +4805,7 @@
         if (!listEl) return;
         const q = (document.getElementById('bulk-emp-search')?.value || '').trim().toLowerCase();
         const dayRecs = state.attendance[state.selectedDate] || {};
-        const emps = getSortedEmployees().filter((emp) =>
+        const emps = getFilteredEmployeesByLocation().filter((emp) =>
           !q || emp.name.toLowerCase().includes(q) || (emp.empCode || '').toLowerCase().includes(q)
         );
         if (emps.length === 0) {
@@ -4560,6 +4839,7 @@
       }
 
       function openBulkAttModal() {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
         bulkSelectedEmpIds = new Set();
         document.getElementById('bulk-att-date-label').textContent = `Tanggal: ${formatFullDate(state.selectedDate)}`;
         document.getElementById('bulk-att-status').value = 'present';
@@ -4616,14 +4896,14 @@
       });
 
       document.getElementById('btn-bulk-select-all').addEventListener('click', () => {
-        state.employees.forEach((emp) => bulkSelectedEmpIds.add(emp.id));
+        getFilteredEmployeesByLocation().forEach((emp) => bulkSelectedEmpIds.add(emp.id));
         renderBulkEmpList();
       });
 
       document.getElementById('btn-bulk-select-unmarked').addEventListener('click', () => {
         const dayRecs = state.attendance[state.selectedDate] || {};
         bulkSelectedEmpIds = new Set(
-          state.employees.filter((emp) => !dayRecs[emp.id] || !dayRecs[emp.id].present).map((emp) => emp.id)
+          getFilteredEmployeesByLocation().filter((emp) => !dayRecs[emp.id] || !dayRecs[emp.id].present).map((emp) => emp.id)
         );
         renderBulkEmpList();
       });
@@ -4631,7 +4911,7 @@
       document.getElementById('btn-bulk-select-present').addEventListener('click', () => {
         const dayRecs = state.attendance[state.selectedDate] || {};
         bulkSelectedEmpIds = new Set(
-          state.employees.filter((emp) => dayRecs[emp.id] && dayRecs[emp.id].present).map((emp) => emp.id)
+          getFilteredEmployeesByLocation().filter((emp) => dayRecs[emp.id] && dayRecs[emp.id].present).map((emp) => emp.id)
         );
         renderBulkEmpList();
       });
@@ -4656,7 +4936,9 @@
         }
 
         let appliedCount = 0;
+        const skippedDups = [];
         bulkSelectedEmpIds.forEach((empId) => {
+          const empObj = state.employees.find((x) => x.id === empId);
           const prev = state.attendance[state.selectedDate][empId] || { present: false, workHours: 0, overtimeHours: 0 };
           if (statusVal === 'absent') {
             state.attendance[state.selectedDate][empId] = {
@@ -4665,6 +4947,11 @@
               overtimeHours: 0
             };
             appliedCount += 1;
+            return;
+          }
+          const dupBulk = findPresentDuplicateOnDate(empObj, state.selectedDate);
+          if (dupBulk) {
+            skippedDups.push(`${empObj.name} (${dupBulk.emp.location || 'Gudang II'})`);
             return;
           }
 
@@ -4705,7 +4992,11 @@
         saveState();
         renderAttendance();
         closeBulkAttModal();
-        showToast(`Input seragam diterapkan ke ${appliedCount} karyawan.`);
+        if (skippedDups.length > 0) {
+          showToast(`Diterapkan ke ${appliedCount} karyawan. Dilewati (sudah hadir di gudang lain): ${skippedDups.join(', ')}`, 'error');
+        } else {
+          showToast(`Input seragam diterapkan ke ${appliedCount} karyawan.`);
+        }
       });
 
       setActiveTab('dashboard');
@@ -4727,6 +5018,14 @@
         if (errEl) errEl.classList.add('hidden');
         applyAuthGate();
         showToast('Anda telah keluar dari sistem.');
+      });
+
+      document.getElementById('global-location-switcher').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-loc]');
+        if (!btn) return;
+        state.selectedLocation = btn.dataset.loc;
+        saveState();
+        renderAll();
       });
 
       document.getElementById('btn-mobile-brand-home').addEventListener('click', () => setActiveTab('dashboard'));
