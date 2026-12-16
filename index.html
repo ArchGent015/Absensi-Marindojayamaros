@@ -370,60 +370,71 @@
   <div id="app-shell" class="min-h-screen min-h-[100dvh] bg-slate-100 flex flex-col lg:flex-row">
 
     <!-- Mobile Top Bar -->
-    <header id="mobile-topbar" class="lg:hidden bg-slate-900 text-white px-3 py-2.5 flex items-center gap-2.5 fixed top-0 inset-x-0 z-30 shadow-sm no-print">
-      <button type="button" id="btn-mobile-menu" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0" aria-label="Buka Menu">
-        <i data-lucide="menu" class="w-4 h-4"></i>
-      </button>
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
-          <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
-        </div>
-        <div class="min-w-0">
-          <span class="font-bold text-xs sm:text-sm truncate block leading-tight" id="mobile-company-name">MARINDO JAYA MAROS</span>
-          <span class="text-[10px] text-slate-400 block leading-tight">Sistem Absensi &amp; Penggajian Karyawan</span>
-        </div>
+    <header id="mobile-topbar" class="lg:hidden bg-gradient-to-r from-[#0a182b] via-[#0f1f38] to-[#0a182b] text-white px-3 py-2.5 flex items-center justify-between gap-2 fixed top-0 inset-x-0 z-30 shadow-md border-b border-white/10 no-print">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button type="button" id="btn-mobile-menu" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 text-slate-100 shrink-0 transition-colors" aria-label="Buka Menu">
+          <i data-lucide="menu" class="w-4 h-4"></i>
+        </button>
+        <button type="button" id="btn-mobile-brand-home" class="flex items-center gap-2 min-w-0 text-left">
+          <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shrink-0 shadow-sm ring-1 ring-white/15">
+            <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <span class="font-bold text-xs sm:text-sm truncate block leading-tight" id="mobile-company-name">MARINDO JAYA MAROS</span>
+            <span class="text-[10px] text-sky-200/80 block leading-tight truncate">Sistem Absensi &amp; Penggajian Karyawan</span>
+          </div>
+        </button>
       </div>
+      <button type="button" id="btn-mobile-dash" class="p-2 rounded-xl bg-white/10 hover:bg-white/15 text-emerald-300 shrink-0 transition-colors" title="Dashboard" aria-label="Buka Dashboard">
+        <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+      </button>
     </header>
 
     <!-- Mobile Sidebar Backdrop -->
     <div id="sidebar-backdrop" class="fixed inset-0 bg-slate-900/50 z-40 hidden lg:hidden no-print"></div>
 
     <!-- Left Sidebar Navigation -->
-    <aside id="left-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-slate-900 text-slate-100 flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 h-[100dvh] overflow-y-auto lg:h-screen transition-transform duration-200 ease-out shrink-0 no-print">
+    <aside id="left-sidebar" class="fixed inset-y-0 left-0 z-50 w-64 bg-gradient-to-b from-[#0a182b] via-[#0f1f38] to-[#0a182b] text-slate-100 border-r border-white/10 shadow-2xl lg:shadow-none flex flex-col justify-between transform -translate-x-full lg:translate-x-0 lg:sticky lg:top-0 h-[100dvh] overflow-y-auto lg:h-screen transition-transform duration-200 ease-out shrink-0 no-print">
       <div>
         <!-- Brand Header -->
-        <div class="px-5 py-5 border-b border-slate-800 flex items-center justify-between gap-2">
+        <div class="px-4 py-5 border-b border-white/10 flex items-center justify-between gap-2 bg-white/[0.02]">
           <div class="flex items-center gap-3 min-w-0">
-            <div class="w-10 h-10 rounded-xl bg-emerald-500 text-white flex items-center justify-center shadow-md shadow-emerald-950/40 shrink-0">
+            <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-emerald-500 to-teal-600 text-white flex items-center justify-center shadow-lg shadow-emerald-950/50 ring-1 ring-white/20 shrink-0">
               <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <h1 class="text-sm font-bold text-white truncate" id="header-company-name">MARINDO JAYA MAROS</h1>
-              <p class="text-[11px] text-slate-400 truncate">Sistem Absensi &amp; Penggajian Karyawan</p>
+              <h1 class="text-xs font-extrabold tracking-wide text-white truncate" id="header-company-name">MARINDO JAYA MAROS</h1>
+              <p class="text-[10px] text-sky-200/75 truncate mt-0.5">Sistem Absensi &amp; Penggajian Karyawan</p>
             </div>
           </div>
-          <button type="button" id="btn-close-sidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <button type="button" id="btn-close-sidebar" class="lg:hidden p-1.5 rounded-xl text-slate-400 hover:text-white hover:bg-white/10 transition-colors">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
 
         <!-- Vertical Navigation Links -->
-        <div class="px-3 py-5">
-          <div class="px-3 mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-500">Menu Utama</div>
-          <nav class="space-y-1.5" id="main-nav">
-            <button type="button" data-tab="absensi" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+        <div class="px-3 py-4 space-y-4">
+          <nav class="space-y-1" id="main-nav">
+            <div class="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-sky-300/50">Ringkasan</div>
+            <button type="button" data-tab="dashboard" class="nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+              <i data-lucide="layout-dashboard" class="w-4 h-4 shrink-0"></i>
+              <span>Dashboard</span>
+            </button>
+
+            <div class="px-3 pt-3 mb-1.5 text-[10px] font-bold uppercase tracking-widest text-sky-300/50">Operasional</div>
+            <button type="button" data-tab="absensi" class="nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
               <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
               <span>Absensi Harian</span>
             </button>
-            <button type="button" data-tab="penggajian" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+            <button type="button" data-tab="penggajian" class="nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
               <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
               <span>Rekap Penggajian</span>
             </button>
-            <button type="button" data-tab="slip" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+            <button type="button" data-tab="slip" class="nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
               <i data-lucide="file-text" class="w-4 h-4 shrink-0"></i>
               <span>Slip Gaji</span>
             </button>
-            <button type="button" data-tab="karyawan" class="nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
+            <button type="button" data-tab="karyawan" class="nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all flex items-center gap-3">
               <i data-lucide="users" class="w-4 h-4 shrink-0"></i>
               <span>Data Karyawan</span>
             </button>
@@ -432,35 +443,137 @@
       </div>
 
       <!-- Bottom Rules Summary & Settings -->
-      <div class="p-4 border-t border-slate-800 space-y-3">
-        <div class="rounded-xl bg-slate-800/80 border border-slate-700/60 p-3 text-[11px] text-slate-300 space-y-1.5">
-          <div class="font-semibold text-emerald-400 flex items-center gap-1.5">
+      <div class="p-3.5 border-t border-white/10 space-y-2.5 bg-black/15">
+        <div class="rounded-xl bg-white/[0.04] border border-white/10 p-3 text-[11px] text-slate-300 space-y-1">
+          <div class="font-semibold text-emerald-400 flex items-center gap-1.5 mb-1">
             <i data-lucide="calculator" class="w-3.5 h-3.5"></i>
             <span>Aturan Aktif</span>
           </div>
-          <div>&bull; Siklus: <strong>Minggu &ndash; Sabtu</strong></div>
-          <div>&bull; Minggu: <strong>Gaji + 50%</strong></div>
-          <div>&bull; Lembur: <strong>Gaji &divide; 8 jam</strong></div>
-          <div>&bull; &lt; 8 jam: <strong>Proporsional</strong></div>
+          <div class="flex justify-between"><span>Siklus</span><strong class="text-white">Min &ndash; Sab</strong></div>
+          <div class="flex justify-between"><span>Minggu</span><strong class="text-amber-300">Gaji + 50%</strong></div>
+          <div class="flex justify-between"><span>Lembur</span><strong class="text-emerald-300">Gaji &divide; 8 jam</strong></div>
+          <div class="flex justify-between"><span>&lt; 8 jam</span><strong class="text-sky-200">Proporsional</strong></div>
         </div>
-        <button type="button" id="btn-open-settings" class="w-full px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-slate-700">
-          <i data-lucide="building-2" class="w-4 h-4"></i>
-          <span>Pengaturan Info Usaha</span>
-        </button>
-        <button type="button" id="btn-open-firebase" class="w-full px-3.5 py-2 rounded-xl bg-slate-800/70 hover:bg-slate-700 text-slate-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-slate-700">
-          <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
-          <span id="firebase-status-label">Database: Lokal</span>
-        </button>
-        <button type="button" id="btn-logout" class="w-full px-3.5 py-2 rounded-xl bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 text-xs font-medium transition-colors flex items-center justify-center gap-2 border border-rose-800/60">
-          <i data-lucide="log-out" class="w-4 h-4"></i>
-          <span id="logout-user-label">Keluar</span>
-        </button>
+        <div class="space-y-1.5">
+          <button type="button" id="btn-open-settings" class="w-full px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-xs font-medium transition-colors flex items-center gap-2.5 border border-white/10">
+            <i data-lucide="building-2" class="w-4 h-4 text-sky-300 shrink-0"></i>
+            <span class="truncate">Pengaturan Info Usaha</span>
+          </button>
+          <button type="button" id="btn-open-firebase" class="w-full px-3 py-2 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] text-slate-200 text-xs font-medium transition-colors flex items-center gap-2.5 border border-white/10">
+            <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0 ml-0.5"></span>
+            <span id="firebase-status-label" class="truncate">Database: Lokal</span>
+          </button>
+          <button type="button" id="btn-logout" class="w-full px-3 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-200 text-xs font-semibold transition-colors flex items-center gap-2.5 border border-rose-500/30">
+            <i data-lucide="log-out" class="w-4 h-4 text-rose-300 shrink-0"></i>
+            <span id="logout-user-label" class="truncate">Keluar</span>
+          </button>
+        </div>
       </div>
     </aside>
 
     <!-- Main Workspace -->
     <main id="main-workspace" class="flex-1 min-w-0 px-3 sm:px-6 lg:px-8 pt-16 pb-24 lg:py-6">
       <div class="max-w-6xl mx-auto">
+
+        <!-- TAB 0: DASHBOARD -->
+        <section id="tab-dashboard" class="tab-panel space-y-5">
+          <!-- Welcome Banner -->
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0a182b] via-[#0f2542] to-[#0369a1] text-white p-5 sm:p-6 shadow-lg">
+            <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div class="space-y-1">
+                <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-sky-100">
+                  <span id="dash-date-badge">-</span>
+                </div>
+                <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight" id="dash-greeting">Selamat Datang!</h2>
+                <p class="text-xs sm:text-sm text-sky-100/85" id="dash-week-info">Periode Minggu &ndash; Sabtu &bull; Ringkasan absensi dan penggajian terkini.</p>
+              </div>
+              <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2 shrink-0">
+                <button type="button" id="btn-dash-go-absensi" class="px-3.5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white text-xs font-semibold shadow-sm transition-colors inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="clipboard-check" class="w-4 h-4 shrink-0"></i>
+                  <span>Input Absensi</span>
+                </button>
+                <button type="button" id="btn-dash-go-qr" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-colors inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="qr-code" class="w-4 h-4 shrink-0"></i>
+                  <span>Scan QR</span>
+                </button>
+                <button type="button" id="btn-dash-go-bulk" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-colors inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="list-checks" class="w-4 h-4 shrink-0"></i>
+                  <span>Input Seragam</span>
+                </button>
+                <button type="button" id="btn-dash-go-payroll" class="px-3.5 py-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white text-xs font-semibold border border-white/20 transition-colors inline-flex items-center justify-center gap-1.5">
+                  <i data-lucide="wallet" class="w-4 h-4 shrink-0"></i>
+                  <span>Rekap Gaji</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- KPI Cards -->
+          <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-500">Hadir Hari Ini</span>
+                <span class="w-7 h-7 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0"><i data-lucide="user-check" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 text-lg sm:text-2xl font-extrabold text-slate-900" id="dash-kpi-present">0 / 0</div>
+              <div class="mt-0.5 text-[11px] text-emerald-700 font-medium" id="dash-kpi-present-sub">0% kehadiran hari ini</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-500">Upah Hari Ini</span>
+                <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="banknote" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 text-lg sm:text-2xl font-extrabold text-slate-900 truncate" id="dash-kpi-today-pay">Rp 0</div>
+              <div class="mt-0.5 text-[11px] text-slate-500 truncate" id="dash-kpi-today-hours">0 jam kerja hari ini</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-500">Lembur Minggu Ini</span>
+                <span class="w-7 h-7 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center shrink-0"><i data-lucide="clock" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 text-lg sm:text-2xl font-extrabold text-slate-900" id="dash-kpi-week-ot">0 jam</div>
+              <div class="mt-0.5 text-[11px] text-amber-700 font-medium truncate" id="dash-kpi-week-ot-pay">Upah: Rp 0</div>
+            </div>
+
+            <div class="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 shadow-sm">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-[11px] sm:text-xs font-semibold text-slate-500">Estimasi Gaji Minggu</span>
+                <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
+              </div>
+              <div class="mt-2 text-lg sm:text-2xl font-extrabold text-emerald-700 truncate" id="dash-kpi-week-pay">Rp 0</div>
+              <div class="mt-0.5 text-[11px] text-slate-500 truncate" id="dash-kpi-payday">Gajian: -</div>
+            </div>
+          </div>
+
+          <!-- 2-Column Overview -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-5">
+            <!-- Left: 7-Day Attendance Progress -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">Kehadiran Minggu Ini</h3>
+                  <p class="text-[11px] text-slate-500">Klik hari untuk langsung membuka atau mengedit absensi.</p>
+                </div>
+                <button type="button" id="btn-dash-open-att-link" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 shrink-0">Buka Absensi &rarr;</button>
+              </div>
+              <div id="dash-week-bars" class="space-y-2.5"></div>
+            </div>
+
+            <!-- Right: Today's Attendance Snapshot -->
+            <div class="bg-white rounded-2xl border border-slate-200/80 shadow-sm p-4 sm:p-5 space-y-3.5">
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-sm sm:text-base font-bold text-slate-900">Aktivitas Absensi Hari Ini</h3>
+                  <p class="text-[11px] text-slate-500" id="dash-today-subtitle">Karyawan yang sudah tercatat masuk hari ini.</p>
+                </div>
+                <span id="dash-today-badge" class="px-2 py-0.5 rounded-lg bg-slate-100 text-slate-700 text-[11px] font-semibold shrink-0">0 Hadir</span>
+              </div>
+              <div id="dash-today-list" class="max-h-64 overflow-y-auto divide-y divide-slate-100"></div>
+            </div>
+          </div>
+        </section>
 
         <!-- TAB 1: ABSENSI HARIAN (SIKLUS MINGGU - SABTU) -->
         <section id="tab-absensi" class="tab-panel space-y-5">
@@ -1170,9 +1283,8 @@
   </div>
 
   <!-- Toast Notification -->
-  <button type="button" id="btn-toggle-nav-floating" class="hidden lg:inline-flex fixed lg:bottom-4 lg:left-[268px] z-40 items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-semibold shadow-lg ring-1 ring-slate-700/60 backdrop-blur transition-all no-print" title="Sembunyikan / Tampilkan Navigasi" aria-label="Sembunyikan / Tampilkan Navigasi">
+  <button type="button" id="btn-toggle-nav-floating" class="hidden lg:inline-flex fixed lg:bottom-4 lg:left-[268px] z-40 items-center justify-center w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg ring-1 ring-slate-700/60 backdrop-blur transition-all no-print" title="Sembunyikan Navigasi" aria-label="Sembunyikan / Tampilkan Navigasi">
     <span id="btn-toggle-nav-icon" class="inline-flex"><i data-lucide="panel-left-close" class="w-4 h-4"></i></span>
-    <span id="btn-toggle-nav-text">Hide Menu</span>
   </button>
 
   <div id="employee-qr-slip-view" class="hidden min-h-screen bg-slate-100/80 py-5 px-3 sm:px-6"></div>
@@ -1259,7 +1371,7 @@
           },
           employees,
           attendance,
-          activeTab: 'absensi',
+          activeTab: 'dashboard',
           selectedDate: today,
           selectedWeekSat: sat,
           selectedSlipEmpId: 'emp-33',
@@ -1735,14 +1847,12 @@
         const hidden = Boolean(state.navHidden);
         document.body.classList.toggle('nav-hidden', hidden);
         const toggleBtn = document.getElementById('btn-toggle-nav-floating');
-        const toggleText = document.getElementById('btn-toggle-nav-text');
         if (toggleBtn) {
           toggleBtn.className = hidden
-            ? 'hidden lg:inline-flex fixed lg:bottom-4 lg:left-4 z-40 items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white text-xs font-semibold shadow-lg ring-1 ring-slate-700/60 backdrop-blur transition-all no-print'
-            : 'hidden lg:inline-flex fixed lg:bottom-4 lg:left-[268px] z-40 items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white text-xs font-semibold shadow-lg ring-1 ring-slate-700/60 backdrop-blur transition-all no-print';
+            ? 'hidden lg:inline-flex fixed lg:bottom-4 lg:left-4 z-40 items-center justify-center w-9 h-9 rounded-xl bg-slate-900/95 hover:bg-slate-800 text-white shadow-lg ring-1 ring-slate-700/60 backdrop-blur transition-all no-print'
+            : 'hidden lg:inline-flex fixed lg:bottom-4 lg:left-[268px] z-40 items-center justify-center w-9 h-9 rounded-xl bg-slate-900/90 hover:bg-slate-800 text-white shadow-lg ring-1 ring-slate-700/60 backdrop-blur transition-all no-print';
           const iconWrap = document.getElementById('btn-toggle-nav-icon');
           if (iconWrap) iconWrap.innerHTML = `<i data-lucide="${hidden ? 'panel-left-open' : 'panel-left-close'}" class="w-4 h-4"></i>`;
-          if (toggleText) toggleText.textContent = hidden ? 'Menu' : 'Hide Menu';
           toggleBtn.title = hidden ? 'Tampilkan Navigasi' : 'Sembunyikan Navigasi';
           if (window.lucide) window.lucide.createIcons();
         }
@@ -1759,8 +1869,8 @@
         document.querySelectorAll('.nav-btn').forEach((btn) => {
           const isActive = btn.dataset.tab === tabName;
           btn.className = isActive
-            ? 'nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-emerald-600 text-white shadow-sm transition-all flex items-center gap-3'
-            : 'nav-btn w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:bg-slate-800 hover:text-white transition-all flex items-center gap-3';
+            ? 'nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow-md shadow-emerald-950/40 ring-1 ring-emerald-400/30 transition-all flex items-center gap-3'
+            : 'nav-btn group w-full px-3.5 py-2.5 rounded-xl text-sm font-medium text-slate-300/90 hover:bg-white/[0.07] hover:text-white transition-all flex items-center gap-3';
         });
 
         document.querySelectorAll('.mobile-nav-btn').forEach((btn) => {
@@ -2342,8 +2452,105 @@
         `).join('');
       }
 
+      function renderDashboard() {
+        const today = getTodayStr();
+        const sat = getWeekSaturday(today);
+        const weekDates = getWeekDatesFromSaturday(sat);
+        const sun = weekDates[0];
+
+        const hour = new Date().getHours();
+        const greetPrefix = hour < 11 ? 'Selamat Pagi' : (hour < 15 ? 'Selamat Siang' : (hour < 18 ? 'Selamat Sore' : 'Selamat Malam'));
+        const activeUser = getAuthenticatedUser();
+        document.getElementById('dash-greeting').textContent = activeUser ? `${greetPrefix}, ${activeUser}!` : `${greetPrefix}!`;
+        document.getElementById('dash-date-badge').textContent = formatFullDate(today);
+        document.getElementById('dash-week-info').textContent = `Periode Aktif: Minggu, ${formatShortDate(sun)} s/d Sabtu, ${formatShortDate(sat)}`;
+
+        const totalEmp = state.employees.length;
+        const todayRecs = state.attendance[today] || {};
+        let todayPresent = 0;
+        let todayPay = 0;
+        let todayHours = 0;
+        const todayPresentList = [];
+
+        getSortedEmployees().forEach((emp) => {
+          const rec = todayRecs[emp.id];
+          const calc = calculateDayPay(emp, today, rec);
+          if (calc.present) {
+            todayPresent += 1;
+            todayPay += calc.totalPay;
+            todayHours += calc.workHours;
+            todayPresentList.push({ emp, rec, calc });
+          }
+        });
+
+        const pct = totalEmp > 0 ? Math.round((todayPresent / totalEmp) * 100) : 0;
+        document.getElementById('dash-kpi-present').textContent = `${todayPresent} / ${totalEmp}`;
+        document.getElementById('dash-kpi-present-sub').textContent = `${pct}% kehadiran hari ini`;
+        document.getElementById('dash-kpi-today-pay').textContent = formatRupiah(todayPay);
+        document.getElementById('dash-kpi-today-hours').textContent = `${todayHours} jam kerja tercatat`;
+
+        let weekOtHours = 0;
+        let weekOtPay = 0;
+        let weekTotalPay = 0;
+        state.employees.forEach((emp) => {
+          const sum = calculateEmployeeWeek(emp, sat);
+          weekOtHours += sum.totalOvertimeHours;
+          weekOtPay += sum.totalOvertimePay;
+          weekTotalPay += sum.totalPay;
+        });
+
+        document.getElementById('dash-kpi-week-ot').textContent = `${weekOtHours} jam`;
+        document.getElementById('dash-kpi-week-ot-pay').textContent = `Upah lembur: ${formatRupiah(weekOtPay)}`;
+        document.getElementById('dash-kpi-week-pay').textContent = formatRupiah(weekTotalPay);
+        document.getElementById('dash-kpi-payday').textContent = `Gajian: Sabtu, ${formatShortDate(sat)}`;
+
+        const barsEl = document.getElementById('dash-week-bars');
+        barsEl.innerHTML = weekDates.map((dateStr) => {
+          const d = parseDateStr(dateStr);
+          const isToday = dateStr === today;
+          const isSun = d.getDay() === 0;
+          const dayRecs = state.attendance[dateStr] || {};
+          const count = state.employees.filter((e) => dayRecs[e.id] && dayRecs[e.id].present).length;
+          const barPct = totalEmp > 0 ? Math.round((count / totalEmp) * 100) : 0;
+          return `
+            <button type="button" data-dash-date="${dateStr}" class="w-full text-left group">
+              <div class="flex items-center justify-between text-xs mb-1">
+                <span class="font-semibold ${isToday ? 'text-emerald-700' : (isSun ? 'text-amber-700' : 'text-slate-700')} group-hover:underline">
+                  ${DAY_NAMES[d.getDay()]}, ${formatShortDate(dateStr)}${isToday ? ' (Hari Ini)' : ''}
+                </span>
+                <span class="text-[11px] font-bold text-slate-600">${count}/${totalEmp}</span>
+              </div>
+              <div class="w-full h-2 rounded-full bg-slate-100 overflow-hidden">
+                <div class="h-full rounded-full transition-all ${isToday ? 'bg-emerald-500' : (isSun ? 'bg-amber-400' : 'bg-[#0284c7]')}" style="width: ${barPct}%"></div>
+              </div>
+            </button>
+          `;
+        }).join('');
+
+        document.getElementById('dash-today-badge').textContent = `${todayPresent} Hadir`;
+        const todayListEl = document.getElementById('dash-today-list');
+        if (todayPresentList.length === 0) {
+          todayListEl.innerHTML = '<div class="py-8 text-center text-xs text-slate-400">Belum ada karyawan yang tercatat hadir hari ini.</div>';
+        } else {
+          todayListEl.innerHTML = todayPresentList.map(({ emp, rec, calc }) => `
+            <div class="py-2 flex items-center justify-between gap-2 text-xs">
+              <div class="min-w-0">
+                <div class="font-semibold text-slate-900 truncate">${escapeHtml(emp.name)}</div>
+                <div class="text-[11px] text-slate-500">
+                  ${rec.checkInTime ? `Masuk ${escapeHtml(rec.checkInTime)}` : 'Hadir'}
+                  ${rec.checkOutTime ? ` &bull; Pulang ${escapeHtml(rec.checkOutTime)}` : ''}
+                  ${calc.overtimeHours > 0 ? ` &bull; <span class="text-emerald-700 font-medium">+${calc.overtimeHours}j lembur</span>` : ''}
+                </div>
+              </div>
+              <div class="font-bold text-slate-800 shrink-0">${formatRupiah(calc.totalPay)}</div>
+            </div>
+          `).join('');
+        }
+      }
+
       function renderAll() {
         renderHeader();
+        if (state.activeTab === 'dashboard') renderDashboard();
         if (state.activeTab === 'absensi') renderAttendance();
         if (state.activeTab === 'penggajian') renderPayroll();
         if (state.activeTab === 'slip') renderSlip();
@@ -4501,7 +4708,7 @@
         showToast(`Input seragam diterapkan ke ${appliedCount} karyawan.`);
       });
 
-      setActiveTab(state.activeTab || 'absensi');
+      setActiveTab('dashboard');
         showToast(`Selamat datang, ${matched.username}!`);
       });
 
@@ -4522,7 +4729,36 @@
         showToast('Anda telah keluar dari sistem.');
       });
 
-      setActiveTab(state.activeTab || 'absensi');
+      document.getElementById('btn-mobile-brand-home').addEventListener('click', () => setActiveTab('dashboard'));
+      document.getElementById('btn-mobile-dash').addEventListener('click', () => setActiveTab('dashboard'));
+      document.getElementById('btn-dash-go-absensi').addEventListener('click', () => {
+        state.selectedDate = getTodayStr();
+        state.selectedWeekSat = getWeekSaturday(state.selectedDate);
+        setActiveTab('absensi');
+      });
+      document.getElementById('btn-dash-open-att-link').addEventListener('click', () => setActiveTab('absensi'));
+      document.getElementById('btn-dash-go-qr').addEventListener('click', () => {
+        state.selectedDate = getTodayStr();
+        state.selectedWeekSat = getWeekSaturday(state.selectedDate);
+        setActiveTab('absensi');
+        openQrScannerModal();
+      });
+      document.getElementById('btn-dash-go-bulk').addEventListener('click', () => {
+        state.selectedDate = getTodayStr();
+        state.selectedWeekSat = getWeekSaturday(state.selectedDate);
+        setActiveTab('absensi');
+        openBulkAttModal();
+      });
+      document.getElementById('btn-dash-go-payroll').addEventListener('click', () => setActiveTab('penggajian'));
+      document.getElementById('dash-week-bars').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-dash-date]');
+        if (!btn) return;
+        state.selectedDate = btn.dataset.dashDate;
+        state.selectedWeekSat = getWeekSaturday(state.selectedDate);
+        setActiveTab('absensi');
+      });
+
+      setActiveTab('dashboard');
       const isPublicSlip = checkAndRenderPublicQrSlip();
       if (!isPublicSlip) {
         applyAuthGate();
