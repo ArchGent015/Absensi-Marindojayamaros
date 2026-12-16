@@ -370,20 +370,18 @@
   <div id="app-shell" class="min-h-screen min-h-[100dvh] bg-slate-100 flex flex-col lg:flex-row">
 
     <!-- Mobile Top Bar -->
-    <header id="mobile-topbar" class="lg:hidden bg-slate-900 text-white px-3 py-2.5 flex items-center justify-between gap-2 fixed top-0 inset-x-0 z-30 shadow-sm no-print">
+    <header id="mobile-topbar" class="lg:hidden bg-slate-900 text-white px-3 py-2.5 flex items-center gap-2.5 fixed top-0 inset-x-0 z-30 shadow-sm no-print">
+      <button type="button" id="btn-mobile-menu" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 shrink-0" aria-label="Buka Menu">
+        <i data-lucide="menu" class="w-4 h-4"></i>
+      </button>
       <div class="flex items-center gap-2 min-w-0">
         <div class="w-8 h-8 rounded-lg bg-emerald-500 text-white flex items-center justify-center shrink-0">
           <i data-lucide="calendar-check-2" class="w-4 h-4"></i>
         </div>
         <div class="min-w-0">
-          <span class="font-bold text-xs sm:text-sm truncate block leading-tight" id="mobile-company-name">PT Marindo Jaya Maros</span>
-          <span class="text-[10px] text-slate-400 block leading-tight">Absensi &amp; Gaji Mingguan</span>
+          <span class="font-bold text-xs sm:text-sm truncate block leading-tight" id="mobile-company-name">MARINDO JAYA MAROS</span>
+          <span class="text-[10px] text-slate-400 block leading-tight">Sistem Absensi &amp; Penggajian Karyawan</span>
         </div>
-      </div>
-      <div class="flex items-center gap-1.5 shrink-0">
-        <button type="button" id="btn-mobile-menu" class="p-2 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200" aria-label="Buka Menu">
-          <i data-lucide="menu" class="w-4 h-4"></i>
-        </button>
       </div>
     </header>
 
@@ -400,8 +398,8 @@
               <i data-lucide="calendar-check-2" class="w-5 h-5"></i>
             </div>
             <div class="min-w-0">
-              <h1 class="text-sm font-bold text-white truncate" id="header-company-name">PT Marindo Jaya Maros</h1>
-              <p class="text-[11px] text-slate-400 truncate">Gajian Setiap Hari Sabtu</p>
+              <h1 class="text-sm font-bold text-white truncate" id="header-company-name">MARINDO JAYA MAROS</h1>
+              <p class="text-[11px] text-slate-400 truncate">Sistem Absensi &amp; Penggajian Karyawan</p>
             </div>
           </div>
           <button type="button" id="btn-close-sidebar" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
@@ -527,6 +525,10 @@
                 <button type="button" data-att-filter="all" class="att-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white shrink-0">Semua</button>
                 <button type="button" data-att-filter="present" class="att-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Hadir</button>
                 <button type="button" data-att-filter="absent" class="att-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Belum / Tidak</button>
+                <button type="button" id="btn-open-bulk-att" class="ml-auto sm:ml-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 inline-flex items-center gap-1 shadow-sm transition-colors">
+                  <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                  <span>Input Seragam</span>
+                </button>
               </div>
             </div>
 
@@ -554,16 +556,28 @@
             </div>
 
             <!-- Daily Summary Footer -->
-            <div class="px-3 py-3 sm:px-4 sm:py-3.5 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 text-sm">
+            <div class="px-3 py-3 sm:px-4 sm:py-3.5 bg-slate-50/80 border-t border-slate-200 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5 text-sm">
               <div class="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-x-4 gap-y-1 text-xs sm:text-sm text-slate-600">
                 <span>Hadir: <strong id="daily-present-count" class="text-slate-900">0</strong></span>
                 <span>Tidak Hadir: <strong id="daily-absent-count" class="text-slate-900">0</strong></span>
                 <span>Jam Kerja: <strong id="daily-work-hours" class="text-slate-900">0 jam</strong></span>
                 <span>Lembur: <strong id="daily-overtime-hours" class="text-slate-900">0 jam</strong></span>
               </div>
-              <div class="text-xs sm:text-sm font-semibold text-slate-900 pt-1.5 border-t border-slate-200 sm:pt-0 sm:border-t-0 flex items-center justify-between sm:block">
-                <span>Total Upah Tanggal Ini:</span>
-                <span id="daily-total-pay" class="text-emerald-700 font-bold sm:ml-1">Rp 0</span>
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-1.5 border-t border-slate-200 lg:pt-0 lg:border-t-0">
+                <div class="text-xs sm:text-sm font-semibold text-slate-900 flex items-center justify-between sm:block">
+                  <span>Total Upah Tanggal Ini:</span>
+                  <span id="daily-total-pay" class="text-emerald-700 font-bold sm:ml-1">Rp 0</span>
+                </div>
+                <div class="flex items-center justify-between sm:justify-end gap-2">
+                  <div id="cloud-sync-indicator" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-600">
+                    <span id="cloud-sync-dot" class="w-2 h-2 rounded-full bg-slate-400 shrink-0"></span>
+                    <span id="cloud-sync-text">Mode Lokal</span>
+                  </div>
+                  <button type="button" id="btn-save-cloud-now" class="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs font-semibold shadow-sm transition-all shrink-0">
+                    <i data-lucide="save" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Simpan</span>
+                  </button>
+                </div>
               </div>
             </div>
           </div>
@@ -788,6 +802,66 @@
         <span>Karyawan</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Modal: Bulk / Uniform Attendance Input -->
+  <div id="bulk-att-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-2.5 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-[min(94vw,32rem)] max-h-[90dvh] overflow-y-auto p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2 pb-3 border-b border-slate-200">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 truncate">Input Absensi Seragam</h3>
+          <p class="text-[11px] text-slate-500 truncate" id="bulk-att-date-label">Tanggal: -</p>
+        </div>
+        <button type="button" id="btn-close-bulk-att" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <form id="bulk-att-form" class="space-y-4">
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div>
+            <label for="bulk-att-status" class="block text-xs font-semibold text-slate-700 mb-1">Status</label>
+            <select id="bulk-att-status" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-medium focus:outline-none focus:ring-2 focus:ring-indigo-500">
+              <option value="present">Hadir</option>
+              <option value="absent">Tidak Hadir</option>
+            </select>
+          </div>
+          <div>
+            <label for="bulk-att-checkin" class="block text-xs font-semibold text-slate-700 mb-1">Jam Masuk (Opsional)</label>
+            <input type="text" id="bulk-att-checkin" inputmode="numeric" maxlength="5" placeholder="Contoh: 08:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+          <div>
+            <label for="bulk-att-checkout" class="block text-xs font-semibold text-slate-700 mb-1">Jam Pulang (Opsional)</label>
+            <input type="text" id="bulk-att-checkout" inputmode="numeric" maxlength="5" placeholder="Contoh: 17:00" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-xs sm:text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+        </div>
+        <p class="text-[11px] text-slate-500 -mt-2">Kosongkan Jam Masuk atau Jam Pulang jika hanya ingin mengisi salah satunya. Jam Pulang otomatis menghitung Total Jam &amp; Lembur.</p>
+
+        <div class="space-y-2">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="text-xs font-semibold text-slate-700">Pilih Karyawan (<span id="bulk-selected-count" class="text-indigo-700 font-bold">0</span> dipilih)</span>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" id="btn-bulk-select-all" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 text-[11px] font-semibold">Semua</button>
+              <button type="button" id="btn-bulk-select-unmarked" class="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 text-[11px] font-semibold">Belum Absen</button>
+              <button type="button" id="btn-bulk-select-present" class="px-2 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 text-[11px] font-semibold">Yg Hadir</button>
+              <button type="button" id="btn-bulk-select-none" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[11px] font-semibold">Kosongkan</button>
+            </div>
+          </div>
+
+          <div class="relative">
+            <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="bulk-emp-search" placeholder="Cari nama karyawan..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-slate-50 text-xs sm:text-sm focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500" />
+          </div>
+
+          <div id="bulk-emp-list" class="max-h-56 overflow-y-auto border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white"></div>
+        </div>
+
+        <div class="flex items-center justify-end gap-2 pt-2 border-t border-slate-100">
+          <button type="button" id="btn-cancel-bulk-att" class="px-4 py-2 rounded-xl border border-slate-200 text-xs sm:text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</button>
+          <button type="submit" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs sm:text-sm font-semibold shadow-sm">Terapkan Input Seragam</button>
+        </div>
+      </form>
+    </div>
   </div>
 
   <!-- Modal: Add / Edit Employee -->
@@ -1260,8 +1334,9 @@
           // Ignore localStorage error
         }
         if (!skipCloud && isFirebaseConnected) {
+          updateCloudSyncIndicator('syncing');
           clearTimeout(firebaseSyncTimer);
-          firebaseSyncTimer = setTimeout(pushStateToFirebase, 350);
+          firebaseSyncTimer = setTimeout(() => pushStateToFirebase(false), 350);
         }
       }
 
@@ -1325,6 +1400,30 @@
         return null;
       }
 
+      function updateCloudSyncIndicator(mode, customText) {
+        const dot = document.getElementById('cloud-sync-dot');
+        const textEl = document.getElementById('cloud-sync-text');
+        const wrap = document.getElementById('cloud-sync-indicator');
+        if (!dot || !textEl || !wrap) return;
+        if (mode === 'syncing') {
+          dot.className = 'w-2 h-2 rounded-full bg-amber-500 animate-pulse shrink-0';
+          textEl.textContent = customText || 'Menyimpan...';
+          wrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 border border-amber-200 text-[11px] font-medium text-amber-800';
+        } else if (mode === 'saved') {
+          dot.className = 'w-2 h-2 rounded-full bg-emerald-500 shrink-0';
+          textEl.textContent = customText || 'Tersimpan di Cloud';
+          wrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-[11px] font-medium text-emerald-800';
+        } else if (mode === 'error') {
+          dot.className = 'w-2 h-2 rounded-full bg-rose-500 shrink-0';
+          textEl.textContent = customText || 'Gagal Sinkron';
+          wrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-[11px] font-medium text-rose-800';
+        } else {
+          dot.className = 'w-2 h-2 rounded-full bg-slate-400 shrink-0';
+          textEl.textContent = customText || 'Mode Lokal';
+          wrap.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-white border border-slate-200 text-[11px] font-medium text-slate-600';
+        }
+      }
+
       function updateFirebaseStatusUI(connected, labelText) {
         isFirebaseConnected = connected;
         const dot = document.getElementById('firebase-status-dot');
@@ -1345,10 +1444,22 @@
         if (disconnectBtn) {
           disconnectBtn.classList.toggle('hidden', !connected || Boolean(HARDCODED_FIREBASE_CONFIG));
         }
+        if (connected) {
+          if (labelText && labelText.includes('Menghubungkan')) {
+            updateCloudSyncIndicator('syncing', 'Menghubungkan...');
+          } else {
+            updateCloudSyncIndicator('saved', 'Tersimpan di Cloud');
+          }
+        } else if (labelText && (labelText.includes('Gagal') || labelText.includes('Cek') || labelText.includes('Offline') || labelText.includes('Tidak Valid'))) {
+          updateCloudSyncIndicator('error', labelText.replace(/^Cloud:\s*/, ''));
+        } else {
+          updateCloudSyncIndicator('local');
+        }
       }
 
-      function pushStateToFirebase() {
-        if (!firebaseDb || !isFirebaseConnected) return;
+      function pushStateToFirebase(showSuccessToast = false) {
+        if (!firebaseDb || !isFirebaseConnected) return Promise.resolve(false);
+        updateCloudSyncIndicator('syncing');
         const payload = {
           company: state.company,
           employees: state.employees,
@@ -1358,8 +1469,20 @@
           updatedAt: Date.now(),
           clientId: CLIENT_ID
         };
-        firebaseDb.collection('marindo_absensi').doc('data_utama').set(payload, { merge: true }).catch(() => {
+        return firebaseDb.collection('marindo_absensi').doc('data_utama').set(payload, { merge: true }).then(() => {
+          const now = new Date();
+          const hhmm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+          updateCloudSyncIndicator('saved', `Tersimpan di Cloud (${hhmm})`);
+          if (showSuccessToast) {
+            showToast('Data absensi berhasil disimpan ke Cloud!');
+          }
+          return true;
+        }).catch(() => {
           updateFirebaseStatusUI(false, 'Cloud: Gagal Sinkron');
+          if (showSuccessToast) {
+            showToast('Gagal menyimpan ke Cloud. Periksa koneksi internet Anda.', 'error');
+          }
+          return false;
         });
       }
 
@@ -1652,9 +1775,10 @@
       }
 
       function renderHeader() {
-        const name = state.company.name || 'Sistem Absensi & Gaji Harian';
-        document.getElementById('header-company-name').textContent = name;
-        document.getElementById('mobile-company-name').textContent = name;
+        const name = state.company.name || 'PT Marindo Jaya Maros';
+        const brandShort = name.replace(/^PT\.?\s+/i, '').toUpperCase() || 'MARINDO JAYA MAROS';
+        document.getElementById('header-company-name').textContent = brandShort;
+        document.getElementById('mobile-company-name').textContent = brandShort;
       }
 
       let attSearchQuery = '';
@@ -2490,6 +2614,21 @@
         state.selectedWeekSat = getWeekSaturday(state.selectedDate);
         saveState();
         renderAttendance();
+      });
+
+      document.getElementById('btn-save-cloud-now').addEventListener('click', () => {
+        const active = document.activeElement;
+        if (active && active.closest && active.closest('#attendance-list-wrap')) {
+          active.blur();
+        }
+        clearTimeout(firebaseSyncTimer);
+        saveState(true);
+        if (firebaseDb && isFirebaseConnected) {
+          pushStateToFirebase(true);
+        } else {
+          updateCloudSyncIndicator('local', 'Tersimpan Lokal');
+          showToast('Data tersimpan di penyimpanan lokal (Cloud tidak aktif).');
+        }
       });
 
       document.getElementById('week-day-strip').addEventListener('click', (e) => {
@@ -4168,7 +4307,201 @@
         if (errEl) errEl.classList.add('hidden');
         document.getElementById('login-password').value = '';
         applyAuthGate();
-        setActiveTab(state.activeTab || 'absensi');
+        let bulkSelectedEmpIds = new Set();
+
+      function updateBulkSelectedCount() {
+        const el = document.getElementById('bulk-selected-count');
+        if (el) el.textContent = String(bulkSelectedEmpIds.size);
+      }
+
+      function renderBulkEmpList() {
+        const listEl = document.getElementById('bulk-emp-list');
+        if (!listEl) return;
+        const q = (document.getElementById('bulk-emp-search')?.value || '').trim().toLowerCase();
+        const dayRecs = state.attendance[state.selectedDate] || {};
+        const emps = getSortedEmployees().filter((emp) =>
+          !q || emp.name.toLowerCase().includes(q) || (emp.empCode || '').toLowerCase().includes(q)
+        );
+        if (emps.length === 0) {
+          listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">Tidak ada karyawan yang cocok.</div>';
+          updateBulkSelectedCount();
+          return;
+        }
+        listEl.innerHTML = emps.map((emp) => {
+          const rec = dayRecs[emp.id];
+          const checked = bulkSelectedEmpIds.has(emp.id);
+          let statusText = '<span class="text-slate-400">Belum</span>';
+          if (rec && rec.present) {
+            const parts = ['Hadir'];
+            if (rec.checkInTime) parts.push(rec.checkInTime);
+            if (rec.checkOutTime) parts.push('- ' + rec.checkOutTime);
+            statusText = `<span class="text-emerald-700 font-medium">${escapeHtml(parts.join(' '))}</span>`;
+          } else if (rec && rec.present === false) {
+            statusText = '<span class="text-rose-600">Tidak Hadir</span>';
+          }
+          return `
+            <label class="flex items-center justify-between gap-2 px-3 py-2 hover:bg-slate-50 cursor-pointer select-none">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <input type="checkbox" data-bulk-emp="${emp.id}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500 shrink-0" />
+                <span class="text-xs sm:text-sm font-semibold text-slate-800 truncate">${escapeHtml(emp.name)}</span>
+              </div>
+              <div class="text-[11px] shrink-0">${statusText}</div>
+            </label>
+          `;
+        }).join('');
+        updateBulkSelectedCount();
+      }
+
+      function openBulkAttModal() {
+        bulkSelectedEmpIds = new Set();
+        document.getElementById('bulk-att-date-label').textContent = `Tanggal: ${formatFullDate(state.selectedDate)}`;
+        document.getElementById('bulk-att-status').value = 'present';
+        document.getElementById('bulk-att-checkin').value = '';
+        document.getElementById('bulk-att-checkout').value = '';
+        document.getElementById('bulk-emp-search').value = '';
+        document.getElementById('bulk-att-checkin').disabled = false;
+        document.getElementById('bulk-att-checkout').disabled = false;
+        renderBulkEmpList();
+        const modal = document.getElementById('bulk-att-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeBulkAttModal() {
+        const modal = document.getElementById('bulk-att-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-bulk-att').addEventListener('click', openBulkAttModal);
+      document.getElementById('btn-close-bulk-att').addEventListener('click', closeBulkAttModal);
+      document.getElementById('btn-cancel-bulk-att').addEventListener('click', closeBulkAttModal);
+
+      document.getElementById('bulk-att-status').addEventListener('change', (e) => {
+        const isAbsent = e.target.value === 'absent';
+        document.getElementById('bulk-att-checkin').disabled = isAbsent;
+        document.getElementById('bulk-att-checkout').disabled = isAbsent;
+      });
+
+      ['bulk-att-checkin', 'bulk-att-checkout'].forEach((id) => {
+        const el = document.getElementById(id);
+        el.addEventListener('input', () => {
+          const digits = el.value.replace(/[^0-9]/g, '').slice(0, 4);
+          el.value = digits.length >= 3 ? digits.slice(0, 2) + ':' + digits.slice(2) : digits;
+        });
+        el.addEventListener('change', () => {
+          el.value = normalize24hTime(el.value);
+        });
+      });
+
+      document.getElementById('bulk-emp-search').addEventListener('input', renderBulkEmpList);
+
+      document.getElementById('bulk-emp-list').addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-bulk-emp]');
+        if (!cb) return;
+        if (cb.checked) {
+          bulkSelectedEmpIds.add(cb.dataset.bulkEmp);
+        } else {
+          bulkSelectedEmpIds.delete(cb.dataset.bulkEmp);
+        }
+        updateBulkSelectedCount();
+      });
+
+      document.getElementById('btn-bulk-select-all').addEventListener('click', () => {
+        state.employees.forEach((emp) => bulkSelectedEmpIds.add(emp.id));
+        renderBulkEmpList();
+      });
+
+      document.getElementById('btn-bulk-select-unmarked').addEventListener('click', () => {
+        const dayRecs = state.attendance[state.selectedDate] || {};
+        bulkSelectedEmpIds = new Set(
+          state.employees.filter((emp) => !dayRecs[emp.id] || !dayRecs[emp.id].present).map((emp) => emp.id)
+        );
+        renderBulkEmpList();
+      });
+
+      document.getElementById('btn-bulk-select-present').addEventListener('click', () => {
+        const dayRecs = state.attendance[state.selectedDate] || {};
+        bulkSelectedEmpIds = new Set(
+          state.employees.filter((emp) => dayRecs[emp.id] && dayRecs[emp.id].present).map((emp) => emp.id)
+        );
+        renderBulkEmpList();
+      });
+
+      document.getElementById('btn-bulk-select-none').addEventListener('click', () => {
+        bulkSelectedEmpIds.clear();
+        renderBulkEmpList();
+      });
+
+      document.getElementById('bulk-att-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (bulkSelectedEmpIds.size === 0) {
+          showToast('Pilih minimal 1 karyawan terlebih dahulu.', 'error');
+          return;
+        }
+        const statusVal = document.getElementById('bulk-att-status').value;
+        const rawIn = normalize24hTime(document.getElementById('bulk-att-checkin').value);
+        const rawOut = normalize24hTime(document.getElementById('bulk-att-checkout').value);
+
+        if (!state.attendance[state.selectedDate]) {
+          state.attendance[state.selectedDate] = {};
+        }
+
+        let appliedCount = 0;
+        bulkSelectedEmpIds.forEach((empId) => {
+          const prev = state.attendance[state.selectedDate][empId] || { present: false, workHours: 0, overtimeHours: 0 };
+          if (statusVal === 'absent') {
+            state.attendance[state.selectedDate][empId] = {
+              present: false,
+              workHours: 0,
+              overtimeHours: 0
+            };
+            appliedCount += 1;
+            return;
+          }
+
+          let nextRec = {
+            ...prev,
+            present: true,
+            workHours: prev.checkOutTime ? (prev.workHours > 0 ? prev.workHours : 8) : 0,
+            overtimeHours: prev.overtimeHours || 0
+          };
+
+          if (rawIn) {
+            const evalIn = evaluateCheckInTime(rawIn);
+            nextRec.checkInTime = evalIn.checkInTime;
+            nextRec.rawScanTime = rawIn;
+            nextRec.isLate = evalIn.isLate;
+            nextRec.lateMinutes = evalIn.lateMinutes;
+          }
+
+          const effectiveOut = rawOut || nextRec.checkOutTime || '';
+          if (rawOut) {
+            nextRec.checkOutTime = rawOut;
+          }
+          if (effectiveOut) {
+            const evalOut = evaluateWorkAndOvertime(
+              nextRec.checkInTime || '08:00',
+              effectiveOut,
+              state.deductOvertimeBreak !== false
+            );
+            nextRec.workHours = evalOut.workHours;
+            nextRec.overtimeHours = evalOut.overtimeHours;
+            nextRec.overtimeBreakApplied = evalOut.overtimeBreakApplied;
+          }
+
+          state.attendance[state.selectedDate][empId] = nextRec;
+          appliedCount += 1;
+        });
+
+        saveState();
+        renderAttendance();
+        closeBulkAttModal();
+        showToast(`Input seragam diterapkan ke ${appliedCount} karyawan.`);
+      });
+
+      setActiveTab(state.activeTab || 'absensi');
         showToast(`Selamat datang, ${matched.username}!`);
       });
 
