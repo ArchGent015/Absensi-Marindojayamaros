@@ -183,18 +183,26 @@
         width: 100% !important;
         table-layout: fixed !important;
         border-collapse: collapse !important;
-        font-size: 11px !important;
+        font-size: 10px !important;
       }
       body.printing-single-slip #payslip-container th,
       body.printing-single-slip #payslip-container td {
-        padding: 5px 6px !important;
+        padding: 4.5px 5px !important;
         white-space: nowrap !important;
       }
-      body.printing-single-slip #payslip-container .slip-info-grid,
-      body.printing-single-slip #payslip-container .slip-summary-grid {
+      body.printing-single-slip #payslip-container .slip-info-grid {
         display: grid !important;
         grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 12px !important;
+      }
+      body.printing-single-slip #payslip-container .slip-summary-grid {
+        display: grid !important;
+        grid-template-columns: 1.55fr 0.75fr !important;
         gap: 16px !important;
+        align-items: start !important;
+      }
+      body.printing-single-slip #payslip-container .mb-24 {
+        margin-bottom: 52px !important;
       }
       body.printing-single-slip #payslip-container .slip-info-right {
         text-align: right !important;
@@ -385,7 +393,6 @@
     body.visitor-mode [data-action="toggle-emp-ot-break"],
     body.visitor-mode #btn-restore-json-wrap,
     body.visitor-mode #btn-open-carry-ot-att,
-    body.visitor-mode #btn-open-carry-ot-pay,
     body.visitor-mode [data-action="edit-carry-ot"],
     body.visitor-mode [data-action="set-sunday-bonus"] {
       display: none !important;
@@ -842,10 +849,6 @@
               <button type="button" id="btn-export-csv" title="Export CSV" aria-label="Export CSV" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 sm:w-[132px] px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
                 <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
                 <span class="truncate">Export CSV</span>
-              </button>
-              <button type="button" id="btn-open-carry-ot-pay" title="Input Kurang Lembur Minggu Lalu" class="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-medium transition-colors shrink-0">
-                <i data-lucide="clock-arrow-up" class="w-4 h-4"></i>
-                <span class="hidden sm:inline">Kurang Lembur</span>
               </button>
               <button type="button" id="btn-print-payroll-recap" title="Cetak Rekap" aria-label="Cetak Rekap" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 sm:w-[132px] px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-colors">
                 <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
@@ -2866,13 +2869,13 @@
               <table class="w-full table-fixed text-left border-collapse min-w-[540px] sm:min-w-0">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th class="w-[15%] py-2 px-2.5">Hari</th>
-                    <th class="w-[15%] py-2 px-2.5">Tanggal</th>
-                    <th class="w-[13%] py-2 px-2.5 text-center">Jam Kerja</th>
-                    <th class="w-[11%] py-2 px-2.5 text-center">Lembur</th>
-                    <th class="w-[15%] py-2 px-2.5 text-right">Upah Pokok</th>
-                    <th class="w-[15%] py-2 px-2.5 text-right">Upah Lembur</th>
-                    <th class="w-[16%] py-2 px-2.5 text-right">Subtotal</th>
+                    <th class="w-[18%] py-2 px-2">Hari</th>
+                    <th class="w-[14%] py-2 px-2">Tanggal</th>
+                    <th class="w-[12%] py-2 px-2 text-center">Jam Kerja</th>
+                    <th class="w-[11%] py-2 px-2 text-center">Lembur</th>
+                    <th class="w-[15%] py-2 px-2 text-right">Upah Pokok</th>
+                    <th class="w-[14%] py-2 px-2 text-right">Upah Lembur</th>
+                    <th class="w-[16%] py-2 px-2 text-right">Subtotal</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
@@ -4674,52 +4677,52 @@
             const cardsHtml = chunk.map((emp) => {
               const sum = calculateEmployeeWeek(emp, sat);
               return `
-                <div class="border border-dashed border-slate-400 rounded px-2.5 py-2 flex flex-col justify-between bg-white text-[8px] leading-tight h-full overflow-hidden">
-                  <div>
-                    <div class="flex items-start justify-between gap-1.5 pb-1 mb-1.5 border-b border-[#005a8d]">
+                <div class="border border-dashed border-slate-400 rounded px-2 py-1.5 flex flex-col justify-between bg-white text-[7.3px] leading-tight h-full min-h-0 overflow-hidden box-border">
+                  <div class="min-w-0">
+                    <div class="flex items-start justify-between gap-1 pb-0.5 mb-1 border-b border-[#005a8d]">
                       <div class="min-w-0 flex-1 text-left">
-                        <div class="font-extrabold text-slate-900 uppercase text-[7.5px] tracking-tight leading-tight truncate">${escapeHtml(state.company.name)}</div>
-                        <div class="font-bold text-[#0369a1] uppercase text-[5.2px] leading-tight truncate mt-0.5">${escapeHtml(state.company.tagline || 'SEAFOOD PROCESSING, COLD STORAGE & EXPORT - DOMESTIC')}</div>
+                        <div class="font-extrabold text-slate-900 uppercase text-[7px] tracking-tight leading-tight truncate">${escapeHtml(state.company.name)}</div>
+                        <div class="font-bold text-[#0369a1] uppercase text-[4.8px] leading-tight truncate">${escapeHtml(state.company.tagline || 'SEAFOOD PROCESSING, COLD STORAGE & EXPORT - DOMESTIC')}</div>
                       </div>
-                      <div class="shrink-0 flex flex-col items-stretch gap-0.5">
-                        <div class="px-1.5 py-0.5 rounded bg-[#005a8d] text-white text-[5.8px] font-bold uppercase tracking-wider text-center whitespace-nowrap">Slip Gaji Mingguan</div>
-                        <div class="px-1.5 py-[1px] rounded border border-[#7dd3fc] bg-[#f0f9ff] text-[#0369a1] text-[5.6px] font-semibold text-center whitespace-nowrap">${formatShortDate(sun)} - ${formatShortDate(sat)}</div>
+                      <div class="shrink-0 flex flex-col items-stretch gap-[1px]">
+                        <div class="px-1 py-[1px] rounded bg-[#005a8d] text-white text-[5.2px] font-bold uppercase tracking-wider text-center whitespace-nowrap">Slip Gaji Mingguan</div>
+                        <div class="px-1 py-[0.5px] rounded border border-[#7dd3fc] bg-[#f0f9ff] text-[#0369a1] text-[5.2px] font-semibold text-center whitespace-nowrap">${formatShortDate(sun)} - ${formatShortDate(sat)}</div>
                       </div>
                     </div>
 
-                    <div class="flex items-baseline justify-between gap-1 pb-1 mb-1 border-b border-slate-200">
-                      <div class="font-bold text-slate-900 text-[9.5px] truncate">${escapeHtml(emp.empCode || emp.id)} - ${escapeHtml(emp.name)}</div>
-                      <div class="text-[7.5px] text-slate-600 font-medium shrink-0">${formatRupiah(emp.dailyRate)}/hr</div>
+                    <div class="flex items-baseline justify-between gap-1 pb-0.5 mb-1 border-b border-slate-200">
+                      <div class="font-bold text-slate-900 text-[8.5px] truncate">${escapeHtml(emp.empCode || emp.id)} - ${escapeHtml(emp.name)}</div>
+                      <div class="text-[6.8px] text-slate-600 font-medium shrink-0 whitespace-nowrap">${formatRupiah(emp.dailyRate)}/hr</div>
                     </div>
 
-                    <div class="space-y-1 text-[8px]">
-                      <div class="flex justify-between text-slate-700">
-                        <span>Normal (${sum.normalDays}hr / ${sum.normalWorkHours}j)</span>
-                        <span class="font-medium text-slate-900">${formatRupiah(sum.normalPay)}</span>
+                    <div class="space-y-[2px] text-[7.2px]">
+                      <div class="flex justify-between gap-1 text-slate-700">
+                        <span class="truncate">Normal (${sum.normalDays}hr/${sum.normalWorkHours}j)</span>
+                        <span class="font-medium text-slate-900 whitespace-nowrap shrink-0">${formatRupiah(sum.normalPay)}</span>
                       </div>
-                      <div class="flex justify-between text-slate-700">
-                        <span>Minggu${(() => { const sd = sum.days.find((x) => x.isSunday && x.present); return sd ? ` +${sd.sundayBonusPct}%` : ''; })()} (${sum.sundayDays}hr / ${sum.sundayWorkHours}j)</span>
-                        <span class="font-medium text-slate-900">${formatRupiah(sum.sundayPay)}</span>
+                      <div class="flex justify-between gap-1 text-slate-700">
+                        <span class="truncate">Minggu${(() => { const sd = sum.days.find((x) => x.isSunday && x.present); return sd ? ` +${sd.sundayBonusPct}%` : ''; })()} (${sum.sundayDays}hr/${sum.sundayWorkHours}j)</span>
+                        <span class="font-medium text-slate-900 whitespace-nowrap shrink-0">${formatRupiah(sum.sundayPay)}</span>
                       </div>
-                      <div class="flex justify-between text-slate-700">
-                        <span>Lembur (${sum.totalOvertimeHours} jam)</span>
-                        <span class="font-medium text-slate-900">${formatRupiah(sum.totalOvertimePay)}</span>
+                      <div class="flex justify-between gap-1 text-slate-700">
+                        <span class="truncate">Lembur (${Number((sum.totalOvertimeHours || 0).toFixed(2))} jam)</span>
+                        <span class="font-medium text-slate-900 whitespace-nowrap shrink-0">${formatRupiah(sum.totalOvertimePay)}</span>
                       </div>
                       ${sum.carryOverOtHours > 0 ? `
-                      <div class="flex justify-between text-amber-800 font-medium">
-                        <span>Krg Lmb Mgg Lalu (+${sum.carryOverOtHours}j)</span>
-                        <span>${formatRupiah(sum.carryOverOtPay)}</span>
+                      <div class="flex justify-between gap-1 text-amber-800 font-semibold">
+                        <span class="truncate">Piutang Lmb (+${sum.carryOverOtHours}j)</span>
+                        <span class="whitespace-nowrap shrink-0">${formatRupiah(sum.carryOverOtPay)}</span>
                       </div>` : ''}
                     </div>
                   </div>
 
-                  <div class="mt-1.5 pt-1.5 border-t border-slate-300 flex items-end justify-between gap-2">
-                    <div class="bg-[#f0f9ff] border border-[#bae6fd] px-2 py-1 rounded font-bold leading-tight">
-                      <div class="text-[6.5px] font-bold text-[#0369a1] uppercase">Total Gaji</div>
-                      <div class="text-[9px] font-extrabold text-[#005a8d]">${formatRupiah(sum.totalPay)}</div>
+                  <div class="mt-1 pt-1 border-t border-slate-300 flex items-end justify-between gap-1.5 shrink-0">
+                    <div class="bg-[#f0f9ff] border border-[#bae6fd] px-1.5 py-0.5 rounded font-bold leading-tight shrink-0">
+                      <div class="text-[5.8px] font-bold text-[#0369a1] uppercase">Total Gaji</div>
+                      <div class="text-[8.5px] font-extrabold text-[#005a8d] whitespace-nowrap">${formatRupiah(sum.totalPay)}</div>
                     </div>
-                    <div class="w-20 text-center text-[7px] text-slate-500 leading-none">
-                      <div class="mb-6">Penerima,</div>
+                    <div class="w-[4.5rem] text-center text-[6.4px] text-slate-500 leading-none shrink-0">
+                      <div class="mb-3.5">Penerima,</div>
                       <div class="pt-0.5 font-semibold text-slate-700 truncate">${escapeHtml(emp.name)}</div>
                     </div>
                   </div>
@@ -5876,7 +5879,6 @@
       }
 
       document.getElementById('btn-open-carry-ot-att').addEventListener('click', () => openCarryOtModal());
-      document.getElementById('btn-open-carry-ot-pay').addEventListener('click', () => openCarryOtModal());
       document.getElementById('btn-close-carry-ot').addEventListener('click', closeCarryOtModal);
       document.getElementById('btn-done-carry-ot').addEventListener('click', closeCarryOtModal);
 
