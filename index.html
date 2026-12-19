@@ -2215,7 +2215,7 @@
         const empSunPct = (emp.sundayBonusPct !== undefined && emp.sundayBonusPct !== null && emp.sundayBonusPct !== '') ? Number(emp.sundayBonusPct) : defaultSunPct;
         const sundayBonusPct = (record.sundayBonusPct !== undefined && record.sundayBonusPct !== null && record.sundayBonusPct !== '') ? Math.max(0, Number(record.sundayBonusPct) || 0) : Math.max(0, empSunPct || 0);
         const sundayBonus = isSunday ? basePay * (sundayBonusPct / 100) : 0;
-        const overtimeHours = workHours > 0 ? Math.max(0, Number(record.overtimeHours) || 0) : 0;
+        const overtimeHours = Math.max(0, Number(record.overtimeHours) || 0);
         const overtimePay = overtimeHours * hourlyRate;
         const totalPay = basePay + sundayBonus + overtimePay;
 
@@ -2565,7 +2565,7 @@
                 ${rec.present && rec.checkOutTime ? '<div class="text-[10px] text-indigo-700 mt-0.5">Tercatat</div>' : '<div class="text-[10px] text-slate-400 mt-0.5">Manual / QR</div>'}
               </td>
               <td class="py-3.5 px-3 text-center align-top whitespace-nowrap">
-                <input type="number" min="0.5" max="8" step="0.5" placeholder="-"
+                <input type="number" min="0" max="8" step="0.5" placeholder="-"
                   data-action="set-workhours" data-emp="${emp.id}"
                   value="${calc.present && calc.workHours > 0 ? calc.workHours : ''}"
                   ${!calc.present ? 'disabled' : ''}
@@ -2652,7 +2652,7 @@
                   </div>
                   <div class="min-w-0 overflow-hidden">
                     <label class="block text-[10px] font-semibold text-slate-500 mb-0.5 truncate">Total Jam</label>
-                    <input type="number" min="0.5" max="8" step="0.5" placeholder="-"
+                    <input type="number" min="0" max="8" step="0.5" placeholder="-"
                       data-action="set-workhours" data-emp="${emp.id}"
                       value="${calc.present && calc.workHours > 0 ? calc.workHours : ''}"
                       ${!calc.present ? 'disabled' : ''}
@@ -3593,9 +3593,9 @@
           const prev = state.attendance[state.selectedDate][empId] || { present: true, workHours: 8, overtimeHours: 0 };
           state.attendance[state.selectedDate][empId] = {
             ...prev,
-            present: hrs > 0,
+            present: hrs > 0 || (Number(prev.overtimeHours) || 0) > 0,
             workHours: hrs,
-            overtimeHours: hrs > 0 ? prev.overtimeHours : 0
+            overtimeHours: prev.overtimeHours || 0
           };
           saveState();
           renderAttendance();
@@ -3642,6 +3642,7 @@
               const parts = [];
               if (c.isPartial) parts.push(`<span class="text-amber-700">${c.workHours}/8 jam (${formatRupiah(c.basePay)})</span>`);
               else if (c.workHours > 0) parts.push(`Pokok ${formatRupiah(c.basePay)}`);
+              else if (c.overtimeHours > 0) parts.push(`<span class="text-indigo-700 font-semibold">Lembur Saja</span>`);
               if (c.sundayBonus > 0) parts.push(`<span class="text-amber-700">+${c.sundayBonusPct}% Minggu (${formatRupiah(c.sundayBonus)})</span>`);
               if (c.overtimePay > 0) parts.push(`<span class="text-emerald-700">Lembur ${formatRupiah(c.overtimePay)}</span>`);
               el.innerHTML = parts.join(' &bull; ');
@@ -4084,22 +4085,32 @@
         let workHours = 8;
         let overtimeHours = 0;
         if (totalMins >= NORMAL_OUT_MINS) {
-          if (checkInMins > 495) {
+          const isOvertimeOnly = checkInMins >= NORMAL_OUT_MINS;
+          if (isOvertimeOnly) {
+            workHours = 0;
+          } else if (checkInMins > 495) {
             const breakMins = checkInMins <= 12 * 60 ? 60 : 0;
             const workedMins = Math.max(30, NORMAL_OUT_MINS - checkInMins - breakMins);
             workHours = Math.min(7.5, Math.max(0.5, Math.floor(workedMins / 30) * 0.5));
           } else {
             workHours = 8;
           }
-          let otMins = totalMins - NORMAL_OUT_MINS;
-          if (deductBreak) {
+          const otStartMins = isOvertimeOnly ? checkInMins : NORMAL_OUT_MINS;
+          let otMins = Math.max(0, totalMins - otStartMins);
+          if (deductBreak && otStartMins <= 18 * 60) {
             if (totalMins > 18 * 60 && totalMins <= 19 * 60) {
-              otMins = 60;
+              otMins = Math.max(0, 18 * 60 - otStartMins);
             } else if (totalMins > 19 * 60) {
-              otMins = Math.max(60, otMins - 60);
+              otMins = Math.max(0, otMins - 60);
             }
           }
-          overtimeHours = otMins > 0 ? Number((otMins / 60).toFixed(2)) : 0;
+          if (otMins > 0) {
+            const fullOtHours = Math.floor(otMins / 60);
+            const remOtMins = otMins % 60;
+            overtimeHours = remOtMins >= 20 ? fullOtHours + 1 : fullOtHours;
+          } else {
+            overtimeHours = 0;
+          }
         } else {
           const breakMins = (checkInMins <= 12 * 60 && totalMins >= 13 * 60) ? 60 : 0;
           const workedMins = Math.max(30, totalMins - checkInMins - breakMins);
