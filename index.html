@@ -149,6 +149,56 @@
         padding: 20px !important;
         max-width: 100% !important;
       }
+      body.printing-single-slip #app-shell > *:not(#main-workspace),
+      body.printing-single-slip #main-workspace > *:not(#tab-slip),
+      body.printing-single-slip #tab-slip > *:not(#payslip-container),
+      body.printing-single-slip .no-print {
+        display: none !important;
+      }
+      body.printing-single-slip #app-shell,
+      body.printing-single-slip #main-workspace,
+      body.printing-single-slip #tab-slip {
+        display: block !important;
+        margin: 0 !important;
+        padding: 0 !important;
+        width: 100% !important;
+        max-width: 100% !important;
+      }
+      body.printing-single-slip #payslip-container {
+        page: f4portrait;
+        display: block !important;
+        box-shadow: none !important;
+        border: 1px solid #94a3b8 !important;
+        border-radius: 8px !important;
+        margin: 0 auto !important;
+        padding: 16px 20px !important;
+        width: 100% !important;
+        max-width: 100% !important;
+        background: #ffffff !important;
+      }
+      body.printing-single-slip #payslip-container .overflow-x-auto {
+        overflow: visible !important;
+      }
+      body.printing-single-slip #payslip-container table {
+        width: 100% !important;
+        table-layout: fixed !important;
+        border-collapse: collapse !important;
+        font-size: 11px !important;
+      }
+      body.printing-single-slip #payslip-container th,
+      body.printing-single-slip #payslip-container td {
+        padding: 5px 6px !important;
+        white-space: nowrap !important;
+      }
+      body.printing-single-slip #payslip-container .slip-info-grid,
+      body.printing-single-slip #payslip-container .slip-summary-grid {
+        display: grid !important;
+        grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+        gap: 16px !important;
+      }
+      body.printing-single-slip #payslip-container .slip-info-right {
+        text-align: right !important;
+      }
       body.printing-attendance #app-shell {
         display: none !important;
       }
@@ -334,7 +384,10 @@
     body.visitor-mode [data-action="delete-emp"],
     body.visitor-mode [data-action="toggle-emp-ot-break"],
     body.visitor-mode #btn-restore-json-wrap,
-    body.visitor-mode #btn-clear-audit {
+    body.visitor-mode #btn-open-carry-ot-att,
+    body.visitor-mode #btn-open-carry-ot-pay,
+    body.visitor-mode [data-action="edit-carry-ot"],
+    body.visitor-mode [data-action="set-sunday-bonus"] {
       display: none !important;
     }
     body.visitor-mode #attendance-list-wrap [data-action="set-present"],
@@ -479,7 +532,6 @@
             <span>Aturan Aktif</span>
           </div>
           <div class="flex justify-between"><span>Siklus</span><strong class="text-white">Min &ndash; Sab</strong></div>
-          <div class="flex justify-between"><span>Minggu</span><strong class="text-amber-300">Gaji + 50%</strong></div>
           <div class="flex justify-between"><span>Lembur</span><strong class="text-emerald-300">Gaji &divide; 8 jam</strong></div>
           <div class="flex justify-between"><span>&lt; 8 jam</span><strong class="text-sky-200">Proporsional</strong></div>
         </div>
@@ -700,6 +752,10 @@
                   <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
                   <span>Input Seragam</span>
                 </button>
+                <button type="button" id="btn-open-carry-ot-att" title="Hutang / Kurang Lembur Minggu Lalu" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0 inline-flex items-center gap-1 shadow-sm transition-colors">
+                  <i data-lucide="clock-arrow-up" class="w-3.5 h-3.5"></i>
+                  <span>Kurang Lembur</span>
+                </button>
               </div>
             </div>
 
@@ -708,15 +764,15 @@
               <div class="hidden lg:block overflow-x-auto">
                 <table class="w-full text-left border-collapse">
                   <thead>
-                    <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase tracking-wider">
-                      <th class="py-3.5 px-3">Karyawan</th>
-                      <th class="py-3.5 px-3">Gaji Harian</th>
-                      <th class="py-3.5 px-3">Status</th>
-                      <th class="py-3.5 px-3 text-center">Jam Masuk</th>
-                      <th class="py-3.5 px-3 text-center">Jam Pulang</th>
-                      <th class="py-3.5 px-3 text-center">Total Jam</th>
-                      <th class="py-3.5 px-3 text-center">Lembur</th>
-                      <th class="py-3.5 px-3 text-right">Upah Hari Ini</th>
+                    <tr class="bg-slate-50/80 border-b border-slate-200 text-[10px] font-semibold text-slate-500 uppercase tracking-wider">
+                      <th class="py-3 px-2">Karyawan</th>
+                      <th class="py-3 px-2">Gaji/Hr</th>
+                      <th class="py-3 px-2 text-center">Status</th>
+                      <th class="py-3 px-1.5 text-center">Masuk</th>
+                      <th class="py-3 px-1.5 text-center">Pulang</th>
+                      <th class="py-3 px-1.5 text-center">Total Jam</th>
+                      <th class="py-3 px-1.5 text-center">Lembur</th>
+                      <th class="py-3 px-2 text-right">Upah Hari Ini</th>
                     </tr>
                   </thead>
                   <tbody id="attendance-tbody" class="divide-y divide-slate-100 text-sm"></tbody>
@@ -787,6 +843,10 @@
                 <i data-lucide="download" class="w-3.5 h-3.5 shrink-0"></i>
                 <span class="truncate">Export CSV</span>
               </button>
+              <button type="button" id="btn-open-carry-ot-pay" title="Input Kurang Lembur Minggu Lalu" class="inline-flex items-center justify-center gap-1.5 h-9 px-2.5 sm:px-3 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-medium transition-colors shrink-0">
+                <i data-lucide="clock-arrow-up" class="w-4 h-4"></i>
+                <span class="hidden sm:inline">Kurang Lembur</span>
+              </button>
               <button type="button" id="btn-print-payroll-recap" title="Cetak Rekap" aria-label="Cetak Rekap" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 sm:w-[132px] px-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-semibold shadow-sm transition-colors">
                 <i data-lucide="printer" class="w-3.5 h-3.5 shrink-0"></i>
                 <span class="truncate">Cetak Rekap</span>
@@ -834,8 +894,9 @@
                       <th class="py-3.5 px-4">Karyawan</th>
                       <th class="py-3.5 px-4">Gaji/Hari</th>
                       <th class="py-3.5 px-4 text-center">Normal (Sen&ndash;Sab)</th>
-                      <th class="py-3.5 px-4 text-center">Minggu (+50%)</th>
+                      <th class="py-3.5 px-4 text-center">Hari Minggu</th>
                       <th class="py-3.5 px-4 text-center">Lembur</th>
+                      <th class="py-3.5 px-4 text-center">Krg Lembur</th>
                       <th class="py-3.5 px-4 text-right">Total Gaji</th>
                       <th class="py-3.5 px-4 text-right">Aksi</th>
                     </tr>
@@ -933,7 +994,7 @@
                       <th class="py-3.5 px-4">Jabatan / Bagian</th>
                       <th class="py-3.5 px-4">Gaji Harian Normal</th>
                       <th class="py-3.5 px-4">Rate Per Jam (&divide; 8)</th>
-                      <th class="py-3.5 px-4">Rate Minggu (+50%)</th>
+                      <th class="py-3.5 px-4">Rate Minggu</th>
                       <th class="py-3.5 px-4 text-right">Aksi</th>
                     </tr>
                   </thead>
@@ -973,6 +1034,73 @@
         <span>Karyawan</span>
       </button>
     </nav>
+  </div>
+
+  <!-- Modal: Hutang / Kurang Lembur Minggu Lalu -->
+  <div id="carry-ot-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-2.5 sm:p-4 no-print">
+    <div class="bg-white rounded-2xl shadow-xl w-[min(96vw,34rem)] max-h-[90dvh] flex flex-col overflow-hidden">
+      <div class="flex items-center justify-between gap-2 p-4 sm:p-5 border-b border-slate-200 shrink-0">
+        <div class="min-w-0">
+          <h3 class="text-base font-bold text-slate-900 flex items-center gap-2">
+            <i data-lucide="clock-arrow-up" class="w-4 h-4 text-amber-600 shrink-0"></i>
+            <span>Kurang Lembur Minggu Lalu</span>
+          </h3>
+          <p class="text-[11px] text-slate-500" id="carry-ot-period-label">Periode Gaji: -</p>
+        </div>
+        <button type="button" id="btn-close-carry-ot" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100 shrink-0">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <div class="overflow-y-auto p-4 sm:p-5 space-y-4">
+        <form id="carry-ot-form" class="space-y-3 rounded-xl bg-amber-50/60 border border-amber-200 p-3.5">
+          <div class="space-y-2">
+            <div class="flex flex-wrap items-center justify-between gap-1.5">
+              <label class="text-xs font-semibold text-slate-700">Pilih Karyawan (<span id="carry-ot-selected-count" class="text-amber-700 font-bold">0</span> dipilih)</label>
+              <div class="flex flex-wrap items-center gap-1">
+                <button type="button" id="btn-carry-select-all" class="px-2 py-1 rounded-lg bg-white hover:bg-amber-100 text-slate-700 border border-slate-200 text-[10px] font-semibold">Pilih Semua</button>
+                <button type="button" id="btn-carry-select-existing" class="px-2 py-1 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 text-[10px] font-semibold">Yg Ada</button>
+                <button type="button" id="btn-carry-select-none" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-700 text-[10px] font-semibold">Kosongkan</button>
+              </div>
+            </div>
+            <div class="relative">
+              <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+              <input type="text" id="carry-ot-search" placeholder="Cari nama / ID karyawan..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div id="carry-ot-emp-list" class="max-h-40 overflow-y-auto border border-amber-200/80 rounded-xl divide-y divide-slate-100 bg-white"></div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="carry-ot-hours" class="block text-xs font-semibold text-slate-700 mb-1">Jam Kekurangan Lembur</label>
+              <input type="number" id="carry-ot-hours" min="0" max="100" step="0.01" placeholder="Contoh: 2.5" required class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+            </div>
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Total Estimasi Tambahan Upah</label>
+              <div id="carry-ot-preview-pay" class="w-full px-3 py-2 rounded-xl border border-amber-200 bg-white text-xs sm:text-sm font-bold text-amber-800">Rp 0</div>
+            </div>
+          </div>
+          <div>
+            <label for="carry-ot-note" class="block text-xs font-semibold text-slate-700 mb-1">Catatan (Opsional)</label>
+            <input type="text" id="carry-ot-note" placeholder="Contoh: Sisa lembur Sabtu minggu lalu" class="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          </div>
+          <div class="flex items-center justify-end gap-2 pt-1">
+            <button type="submit" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs sm:text-sm font-semibold shadow-sm transition-colors">Simpan Kekurangan</button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-500">Daftar Minggu Ini</h4>
+            <span class="text-[11px] text-slate-400" id="carry-ot-list-count">0 karyawan</span>
+          </div>
+          <div id="carry-ot-list" class="border border-slate-200 rounded-xl divide-y divide-slate-100 bg-white max-h-56 overflow-y-auto"></div>
+        </div>
+      </div>
+
+      <div class="flex justify-end px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 shrink-0">
+        <button type="button" id="btn-done-carry-ot" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold">Tutup</button>
+      </div>
+    </div>
   </div>
 
   <!-- Modal: Backup & Restore JSON -->
@@ -1057,8 +1185,7 @@
 
       <div id="audit-log-list" class="flex-1 overflow-y-auto p-4 sm:p-5 divide-y divide-slate-100"></div>
 
-      <div class="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 shrink-0">
-        <button type="button" id="btn-clear-audit" class="px-3 py-1.5 rounded-xl border border-rose-200 bg-white hover:bg-rose-50 text-rose-600 text-xs font-semibold transition-colors">Kosongkan Riwayat</button>
+      <div class="flex items-center justify-end gap-2 px-4 sm:px-5 py-3 border-t border-slate-200 bg-slate-50 shrink-0">
         <button type="button" id="btn-done-audit" class="px-4 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold">Tutup</button>
       </div>
     </div>
@@ -1161,6 +1288,11 @@
           <input type="number" id="emp-rate" required min="1000" step="1000" placeholder="150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <p class="mt-1 text-xs text-slate-500" id="emp-rate-preview">Per jam / Lembur: Rp 0 &bull; Hari Minggu: Rp 0</p>
         </div>
+        <div>
+          <label for="emp-sunday-bonus" class="block text-xs font-semibold text-slate-700 mb-1">Bonus Hari Minggu (%) <span class="font-normal text-slate-400">opsional</span></label>
+          <input type="number" id="emp-sunday-bonus" min="0" max="300" step="1" placeholder="Ikuti default (50)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="mt-1 text-[11px] text-slate-500">Kosongkan untuk mengikuti aturan default. Isi mis. 100 jika karyawan ini mendapat +100% di hari Minggu.</p>
+        </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-employee-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</button>
           <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-semibold">Simpan</button>
@@ -1195,6 +1327,11 @@
           <label for="company-app-url-input" class="block text-xs font-semibold text-slate-700 mb-1">URL Aplikasi Online (Untuk Scan QR dari HP Karyawan)</label>
           <input type="url" id="company-app-url-input" placeholder="https://absensi.perusahaan.com/absensi.html" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
           <p class="mt-1 text-[11px] text-slate-500">Opsional jika dibuka lokal. Otomatis terdeteksi jika aplikasi sudah dihosting online.</p>
+        </div>
+        <div>
+          <label for="company-sunday-bonus-input" class="block text-xs font-semibold text-slate-700 mb-1">Bonus Hari Minggu Default (%)</label>
+          <input type="number" id="company-sunday-bonus-input" min="0" max="300" step="1" placeholder="50" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm font-semibold focus:outline-none focus:ring-2 focus:ring-amber-500" />
+          <p class="mt-1 text-[11px] text-slate-500">Nilai awal bila persentase karyawan belum diisi. Bisa diubah per karyawan atau langsung di halaman Absensi hari Minggu.</p>
         </div>
         <div class="flex items-center justify-end gap-2 pt-2">
           <button type="button" id="btn-cancel-settings-modal" class="px-4 py-2 rounded-xl border border-slate-200 text-sm font-medium text-slate-700 hover:bg-slate-50">Batal</button>
@@ -1535,7 +1672,8 @@
           deductOvertimeBreak: true,
           gudang1SeedApplied_20261216: true,
           idReordered_20261216: true,
-          auditLogs: []
+          auditLogs: [],
+          weeklyAdjustments: {}
         };
       }
 
@@ -1885,6 +2023,7 @@
           gudang1SeedApplied_20261216: Boolean(state.gudang1SeedApplied_20261216),
           idReordered_20261216: Boolean(state.idReordered_20261216),
           auditLogs: Array.isArray(state.auditLogs) ? state.auditLogs.slice(0, 150) : [],
+          weeklyAdjustments: state.weeklyAdjustments && typeof state.weeklyAdjustments === 'object' ? state.weeklyAdjustments : {},
           selectedWeekSat: state.selectedWeekSat,
           updatedAt: Date.now(),
           clientId: CLIENT_ID
@@ -1967,6 +2106,9 @@
             }
             if (Array.isArray(data.auditLogs)) {
               state.auditLogs = data.auditLogs.slice(0, 150);
+            }
+            if (data.weeklyAdjustments && typeof data.weeklyAdjustments === 'object') {
+              state.weeklyAdjustments = data.weeklyAdjustments;
             }
             if (migratedFromCloud && !isVisitorUser()) {
               saveState(false);
@@ -2051,6 +2193,7 @@
             workHours: 0,
             isPartial: false,
             basePay: 0,
+            sundayBonusPct: 0,
             sundayBonus: 0,
             overtimeHours: 0,
             overtimeRate: hourlyRate,
@@ -2063,7 +2206,10 @@
         const workHours = rawWorkHours > 0 ? Math.max(0.5, Math.min(8, rawWorkHours)) : 0;
         const isPartial = workHours > 0 && workHours < 8;
         const basePay = workHours > 0 ? (workHours / 8) * emp.dailyRate : 0;
-        const sundayBonus = isSunday ? basePay * 0.5 : 0;
+        const defaultSunPct = (state.company && state.company.defaultSundayBonusPct !== undefined && state.company.defaultSundayBonusPct !== '') ? Number(state.company.defaultSundayBonusPct) : 50;
+        const empSunPct = (emp.sundayBonusPct !== undefined && emp.sundayBonusPct !== null && emp.sundayBonusPct !== '') ? Number(emp.sundayBonusPct) : defaultSunPct;
+        const sundayBonusPct = (record.sundayBonusPct !== undefined && record.sundayBonusPct !== null && record.sundayBonusPct !== '') ? Math.max(0, Number(record.sundayBonusPct) || 0) : Math.max(0, empSunPct || 0);
+        const sundayBonus = isSunday ? basePay * (sundayBonusPct / 100) : 0;
         const overtimeHours = workHours > 0 ? Math.max(0, Number(record.overtimeHours) || 0) : 0;
         const overtimePay = overtimeHours * hourlyRate;
         const totalPay = basePay + sundayBonus + overtimePay;
@@ -2074,6 +2220,7 @@
           workHours,
           isPartial,
           basePay,
+          sundayBonusPct,
           sundayBonus,
           overtimeHours,
           overtimeRate: hourlyRate,
@@ -2117,7 +2264,12 @@
           });
         });
 
-        const totalPay = normalPay + sundayPay + totalOvertimePay;
+        const adj = (state.weeklyAdjustments && state.weeklyAdjustments[saturdayStr] && state.weeklyAdjustments[saturdayStr][emp.id]) || null;
+        const carryOverOtHours = adj ? Math.max(0, Number(adj.carryOverOtHours) || 0) : 0;
+        const carryOverOtNote = adj ? String(adj.note || '') : '';
+        const hourlyRate = emp.dailyRate / 8;
+        const carryOverOtPay = carryOverOtHours * hourlyRate;
+        const totalPay = normalPay + sundayPay + totalOvertimePay + carryOverOtPay;
         return {
           emp,
           weekDates,
@@ -2129,6 +2281,9 @@
           sundayPay,
           totalOvertimeHours,
           totalOvertimePay,
+          carryOverOtHours,
+          carryOverOtNote,
+          carryOverOtPay,
           totalPay,
           days
         };
@@ -2268,7 +2423,7 @@
               <div class="text-[10px] sm:text-[11px] font-bold uppercase truncate">${DAY_SHORT[dayIdx]}</div>
               <div class="text-xs sm:text-base font-bold leading-tight mt-0.5">${d.getDate()}</div>
               <div class="text-[9px] sm:text-[10px] mt-0.5 truncate ${isSelected ? 'text-white/90' : 'text-slate-500'}">
-                ${isSun ? '+50%' : (isSat ? 'Gajian' : `${presentNum}/${locEmpsForStrip.length}`)}
+                ${isSun ? 'Bonus' : (isSat ? 'Gajian' : `${presentNum}/${locEmpsForStrip.length}`)}
               </div>
             </button>
           `;
@@ -2282,7 +2437,7 @@
         const banner = document.getElementById('selected-day-banner');
         if (isSunday) {
           banner.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-medium flex items-center gap-1.5 min-w-0 flex-1 md:flex-none bg-amber-50 border border-amber-200 text-amber-900';
-          banner.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 font-bold shrink-0">MINGGU +50%</span><span class="truncate">${formatShortDate(state.selectedDate)}</span>`;
+          banner.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 font-bold shrink-0">HARI MINGGU</span><span class="truncate">${formatShortDate(state.selectedDate)}</span>`;
         } else if (isSaturday) {
           banner.className = 'px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl text-[10px] sm:text-xs font-medium flex items-center gap-1.5 min-w-0 flex-1 md:flex-none bg-emerald-50 border border-emerald-200 text-emerald-900';
           banner.innerHTML = `<span class="px-1.5 py-0.5 rounded bg-emerald-200 text-emerald-900 font-bold shrink-0">SABTU GAJIAN</span><span class="truncate">${formatShortDate(state.selectedDate)}</span>`;
@@ -2376,15 +2531,18 @@
                 <div class="text-[11px] text-slate-400">Per jam: ${formatRupiah(emp.dailyRate / 8)}</div>
               </td>
               <td class="py-3.5 px-3">
-                <div class="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-100">
-                  <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="true"
-                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${rec.present ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
-                    Hadir
-                  </button>
-                  <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="false"
-                    class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${!rec.present ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
-                    Tidak
-                  </button>
+                <div class="inline-flex flex-col items-center gap-1.5">
+                  <div class="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-100">
+                    <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="true"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${rec.present ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                      Hadir
+                    </button>
+                    <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="false"
+                      class="px-2.5 py-1 rounded-lg text-xs font-medium transition-colors ${!rec.present ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600 hover:text-slate-900'}">
+                      Tidak
+                    </button>
+                  </div>
+                  ${calc.isSunday && rec.present ? `<label class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 shrink-0" title="Persentase bonus hari Minggu karyawan ini"><span>+</span><input type="number" min="0" max="300" step="1" data-action="set-sunday-bonus" data-emp="${emp.id}" value="${calc.sundayBonusPct}" class="w-11 bg-transparent text-center text-[11px] font-bold text-amber-900 focus:outline-none" /><span>%</span></label>` : ''}
                 </div>
               </td>
               <td class="py-3.5 px-3 text-center align-top whitespace-nowrap">
@@ -2417,13 +2575,13 @@
                   class="w-20 h-9 px-2 rounded-xl border ${calc.present && calc.overtimeHours > 0 ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-600'} text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" />
                 ${otNoteHtml}
               </td>
-              <td class="py-3.5 px-3 text-right whitespace-nowrap">
-                <div class="font-bold ${calc.present ? 'text-slate-900' : 'text-slate-400'}">${formatRupiah(calc.totalPay)}</div>
+              <td class="py-3 px-2 text-right align-top">
+                <div data-row-total="${emp.id}" class="font-bold whitespace-nowrap ${calc.present ? 'text-slate-900' : 'text-slate-400'}">${formatRupiah(calc.totalPay)}</div>
                 ${calc.present ? `
-                  <div class="text-[11px] text-slate-500">
+                  <div data-row-breakdown="${emp.id}" class="text-[10px] leading-snug text-slate-500 max-w-[165px] ml-auto whitespace-normal">
                     ${calc.isPartial ? `<span class="text-amber-700">${calc.workHours}/8 jam (${formatRupiah(calc.basePay)})</span>` : ''}
                     ${calc.isPartial && calc.sundayBonus > 0 ? ' &bull; ' : ''}
-                    ${calc.sundayBonus > 0 ? `<span class="text-amber-700">+50% Minggu (${formatRupiah(calc.sundayBonus)})</span>` : ''}
+                    ${calc.sundayBonus > 0 ? `<span class="text-amber-700">+${calc.sundayBonusPct}% Minggu (${formatRupiah(calc.sundayBonus)})</span>` : ''}
                     ${(calc.isPartial || calc.sundayBonus > 0) && calc.overtimePay > 0 ? ' &bull; ' : ''}
                     ${calc.overtimePay > 0 ? `<span class="text-emerald-700">Lembur ${formatRupiah(calc.overtimePay)}</span>` : ''}
                   </div>
@@ -2460,15 +2618,18 @@
                     <div class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(emp.name)}</div>
                     <div class="text-[10px] text-slate-500">${formatRupiah(emp.dailyRate)}/hr</div>
                   </div>
-                  <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 shrink-0">
-                    <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="true"
-                      class="px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${rec.present ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600'}">
-                      Hadir
-                    </button>
-                    <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="false"
-                      class="px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${!rec.present ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600'}">
-                      Tidak
-                    </button>
+                  <div class="inline-flex items-center gap-1.5 shrink-0">
+                    ${calc.isSunday && rec.present ? `<label class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 shrink-0" title="Bonus hari Minggu (%)"><span>+</span><input type="number" min="0" max="300" step="1" data-action="set-sunday-bonus" data-emp="${emp.id}" value="${calc.sundayBonusPct}" class="w-10 bg-transparent text-center text-[11px] font-bold text-amber-900 focus:outline-none" /><span>%</span></label>` : ''}
+                    <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 shrink-0">
+                      <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="true"
+                        class="px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${rec.present ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600'}">
+                        Hadir
+                      </button>
+                      <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="false"
+                        class="px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${!rec.present ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600'}">
+                        Tidak
+                      </button>
+                    </div>
                   </div>
                 </div>
                 <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
@@ -2537,6 +2698,8 @@
         let totalSundayDays = 0;
         let totalOtHours = 0;
         let totalOtPay = 0;
+        let totalCarryOtHours = 0;
+        let totalCarryOtPay = 0;
         let grandTotal = 0;
 
         const locPayrollEmps = getFilteredEmployeesByLocation();
@@ -2546,14 +2709,18 @@
           totalSundayDays += res.sundayDays;
           totalOtHours += res.totalOvertimeHours;
           totalOtPay += res.totalOvertimePay;
+          totalCarryOtHours += res.carryOverOtHours;
+          totalCarryOtPay += res.carryOverOtPay;
           grandTotal += res.totalPay;
           return res;
         });
 
         document.getElementById('kpi-attendance-days').textContent = `${totalDays} hari`;
-        document.getElementById('kpi-sunday-days').textContent = `Termasuk ${totalSundayDays} hari Minggu (+50%)`;
-        document.getElementById('kpi-overtime-hours').textContent = `${Number(totalOtHours.toFixed(2))} jam`;
-        document.getElementById('kpi-overtime-pay').textContent = `Upah lembur: ${formatRupiah(totalOtPay)}`;
+        document.getElementById('kpi-sunday-days').textContent = `Termasuk ${totalSundayDays} hari Minggu`;
+        document.getElementById('kpi-overtime-hours').textContent = `${Number((totalOtHours + totalCarryOtHours).toFixed(2))} jam`;
+        document.getElementById('kpi-overtime-pay').textContent = totalCarryOtHours > 0
+          ? `Lembur: ${formatRupiah(totalOtPay)} + Krg: ${formatRupiah(totalCarryOtPay)}`
+          : `Upah lembur: ${formatRupiah(totalOtPay)}`;
         document.getElementById('kpi-total-payroll').textContent = formatRupiah(grandTotal);
         document.getElementById('kpi-active-employees').textContent = `${locPayrollEmps.length} karyawan (${getLocationLabel()})`;
 
@@ -2565,7 +2732,7 @@
           : summaries;
 
         if (filteredSummaries.length === 0) {
-          tbody.innerHTML = `<tr><td colspan="7" class="py-8 text-center text-slate-500">Tidak ada data karyawan yang cocok.</td></tr>`;
+          tbody.innerHTML = `<tr><td colspan="8" class="py-8 text-center text-slate-500">Tidak ada data karyawan yang cocok.</td></tr>`;
           if (mobilePayrollEl) {
             mobilePayrollEl.innerHTML = `<div class="py-8 text-center text-slate-500 text-xs">Tidak ada data karyawan yang cocok.</div>`;
           }
@@ -2584,6 +2751,7 @@
                   <span class="px-1.5 py-0.5 rounded bg-slate-100">Normal: ${s.normalDays}hr (${s.normalWorkHours}j)</span>
                   ${s.sundayDays > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Minggu: ${s.sundayDays}hr</span>` : ''}
                   ${s.totalOvertimeHours > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Lembur: ${s.totalOvertimeHours}j</span>` : ''}
+                  ${s.carryOverOtHours > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Krg Lmb: +${s.carryOverOtHours}j</span>` : ''}
                 </div>
               </div>
               <button type="button" data-action="view-slip" data-emp="${s.emp.id}"
@@ -2606,12 +2774,19 @@
               <div class="text-[11px] text-slate-500">${formatRupiah(s.normalPay)}</div>
             </td>
             <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <div class="font-medium ${s.sundayDays > 0 ? 'text-amber-700' : 'text-slate-400'}">${s.sundayDays} hr (${s.sundayWorkHours} jam)</div>
+              <div class="font-medium ${s.sundayDays > 0 ? 'text-amber-700' : 'text-slate-400'}">${s.sundayDays} hr (${s.sundayWorkHours} jam)${(() => { const sd = s.days.find((x) => x.isSunday && x.present); return sd ? ` <span class="text-[10px] font-bold">+${sd.sundayBonusPct}%</span>` : ''; })()}</div>
               <div class="text-[11px] ${s.sundayDays > 0 ? 'text-amber-700' : 'text-slate-400'}">${formatRupiah(s.sundayPay)}</div>
             </td>
             <td class="py-3.5 px-4 text-center whitespace-nowrap">
-              <div class="font-medium ${s.totalOvertimeHours > 0 ? 'text-emerald-700' : 'text-slate-400'}">${s.totalOvertimeHours} jam</div>
+              <div class="font-medium ${s.totalOvertimeHours > 0 ? 'text-emerald-700' : 'text-slate-400'}">${Number(s.totalOvertimeHours.toFixed(2))} jam</div>
               <div class="text-[11px] ${s.totalOvertimeHours > 0 ? 'text-emerald-700' : 'text-slate-400'}">${formatRupiah(s.totalOvertimePay)}</div>
+            </td>
+            <td class="py-3.5 px-4 text-center whitespace-nowrap">
+              <button type="button" data-action="edit-carry-ot" data-emp="${s.emp.id}" title="${escapeHtml(s.carryOverOtNote || 'Klik untuk input/ubah kurang lembur minggu lalu')}"
+                class="inline-flex flex-col items-center px-2 py-1 rounded-lg border transition-colors ${s.carryOverOtHours > 0 ? 'bg-amber-50 border-amber-200 text-amber-800 hover:bg-amber-100' : 'bg-white border-dashed border-slate-200 text-slate-400 hover:border-amber-300 hover:text-amber-700'}">
+                <span class="font-semibold text-xs">${s.carryOverOtHours > 0 ? `+${s.carryOverOtHours} jam` : '0 jam'}</span>
+                <span class="text-[10px]">${s.carryOverOtHours > 0 ? formatRupiah(s.carryOverOtPay) : 'Input'}</span>
+              </button>
             </td>
             <td class="py-3.5 px-4 text-right font-bold text-slate-900 whitespace-nowrap">${formatRupiah(s.totalPay)}</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
@@ -2653,9 +2828,9 @@
 
         const rowsHtml = summary.days.map((d) => `
           <tr class="border-b border-slate-100 text-xs sm:text-sm ${d.isSunday ? 'bg-amber-50/50' : ''}">
-            <td class="py-2 px-2.5 whitespace-nowrap font-medium text-slate-800">${d.dayName}${d.isSunday ? ' <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">+50%</span>' : ''}</td>
+            <td class="py-2 px-2.5 whitespace-nowrap font-medium text-slate-800">${d.dayName}${d.isSunday && d.present && d.sundayBonusPct > 0 ? ` <span class="text-[10px] px-1.5 py-0.5 rounded bg-amber-200 text-amber-900 font-bold">+${d.sundayBonusPct}%</span>` : ''}</td>
             <td class="py-2 px-2.5 whitespace-nowrap text-slate-600">${formatShortDate(d.dateStr)}</td>
-            <td class="py-2 px-2.5 whitespace-nowrap">
+            <td class="py-2 px-2.5 text-center whitespace-nowrap">
               ${d.present
                 ? (d.isPartial
                     ? `<span class="text-amber-700 font-semibold">${d.workHours} jam</span>`
@@ -2672,13 +2847,13 @@
         document.getElementById('payslip-container').innerHTML = `
           ${renderPrintKopHtml('SLIP GAJI MINGGUAN', `Sabtu, ${formatShortDate(sat)}`)}
 
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-slate-200 text-sm">
+          <div class="slip-info-grid grid grid-cols-1 sm:grid-cols-2 gap-4 py-4 border-b border-slate-200 text-sm">
             <div class="space-y-1">
               <div class="text-xs text-slate-500">Nama Karyawan</div>
               <div class="font-bold text-slate-900">${escapeHtml(emp.name)}</div>
               <div class="text-xs text-slate-600">ID: <strong class="text-slate-900">${escapeHtml(emp.empCode || emp.id)}</strong> &bull; Jabatan: ${escapeHtml(emp.role)}</div>
             </div>
-            <div class="space-y-1 sm:text-right">
+            <div class="slip-info-right space-y-1 sm:text-right">
               <div class="text-xs text-slate-500">Periode Kerja (Minggu &ndash; Sabtu)</div>
               <div class="font-semibold text-slate-900">${formatShortDate(sun)} &ndash; ${formatShortDate(sat)}</div>
               <div class="text-xs text-slate-600">Gaji Harian: <strong>${formatRupiah(emp.dailyRate)}</strong> &bull; Per Jam: <strong>${formatRupiah(hourlyRate)}/jam</strong></div>
@@ -2688,16 +2863,16 @@
           <div class="mt-5">
             <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Rincian Absensi Harian (Minggu &ndash; Sabtu)</h3>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
-              <table class="w-full text-left border-collapse">
+              <table class="w-full table-fixed text-left border-collapse min-w-[540px] sm:min-w-0">
                 <thead>
                   <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold text-slate-500 uppercase">
-                    <th class="py-2 px-2.5">Hari</th>
-                    <th class="py-2 px-2.5">Tanggal</th>
-                    <th class="py-2 px-2.5">Jam Kerja</th>
-                    <th class="py-2 px-2.5 text-center">Lembur</th>
-                    <th class="py-2 px-2.5 text-right">Upah Pokok</th>
-                    <th class="py-2 px-2.5 text-right">Upah Lembur</th>
-                    <th class="py-2 px-2.5 text-right">Subtotal</th>
+                    <th class="w-[15%] py-2 px-2.5">Hari</th>
+                    <th class="w-[15%] py-2 px-2.5">Tanggal</th>
+                    <th class="w-[13%] py-2 px-2.5 text-center">Jam Kerja</th>
+                    <th class="w-[11%] py-2 px-2.5 text-center">Lembur</th>
+                    <th class="w-[15%] py-2 px-2.5 text-right">Upah Pokok</th>
+                    <th class="w-[15%] py-2 px-2.5 text-right">Upah Lembur</th>
+                    <th class="w-[16%] py-2 px-2.5 text-right">Subtotal</th>
                   </tr>
                 </thead>
                 <tbody>${rowsHtml}</tbody>
@@ -2705,7 +2880,7 @@
             </div>
           </div>
 
-          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+          <div class="slip-summary-grid mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-sm">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Ringkasan Pendapatan</h3>
               <div class="flex justify-between text-slate-700">
@@ -2713,13 +2888,21 @@
                 <span class="font-medium">${formatRupiah(summary.normalPay)}</span>
               </div>
               <div class="flex justify-between text-slate-700">
-                <span>Masuk Hari Minggu (${summary.sundayWorkHours} jam &times; 150%)</span>
+                <span>Masuk Hari Minggu (${summary.sundayWorkHours} jam${(() => { const sd = summary.days.find((x) => x.isSunday && x.present); return sd ? ` &times; ${100 + sd.sundayBonusPct}%` : ''; })()})</span>
                 <span class="font-medium">${formatRupiah(summary.sundayPay)}</span>
               </div>
               <div class="flex justify-between text-slate-700">
                 <span>Upah Lembur (${summary.totalOvertimeHours} jam &times; ${formatRupiah(hourlyRate)})</span>
                 <span class="font-medium">${formatRupiah(summary.totalOvertimePay)}</span>
               </div>
+              ${summary.carryOverOtHours > 0 ? `
+              <div class="flex items-start justify-between gap-3 text-amber-800 bg-amber-50 px-2.5 py-1.5 -mx-2 rounded-lg border border-amber-200/70">
+                <div class="min-w-0">
+                  <div>Piutang Lembur (+${summary.carryOverOtHours} jam &times; ${formatRupiah(hourlyRate)})</div>
+                  ${summary.carryOverOtNote ? `<div class="text-[11px] text-amber-700/90 leading-snug mt-0.5">${escapeHtml(summary.carryOverOtNote)}</div>` : ''}
+                </div>
+                <span class="font-semibold whitespace-nowrap shrink-0">${formatRupiah(summary.carryOverOtPay)}</span>
+              </div>` : ''}
               <div class="pt-2.5 border-t border-slate-300 flex justify-between items-center text-base font-bold text-slate-900">
                 <span>Total Diterima</span>
                 <span class="text-emerald-700 text-lg">${formatRupiah(summary.totalPay)}</span>
@@ -2916,6 +3099,7 @@
         document.getElementById('emp-name').value = emp ? emp.name : '';
         document.getElementById('emp-role').value = emp ? emp.role : '';
         document.getElementById('emp-rate').value = emp ? emp.dailyRate : 150000;
+        document.getElementById('emp-sunday-bonus').value = (emp && emp.sundayBonusPct !== undefined && emp.sundayBonusPct !== null && emp.sundayBonusPct !== '') ? emp.sundayBonusPct : '';
         updateRatePreview();
         const modal = document.getElementById('employee-modal');
         modal.classList.remove('hidden');
@@ -2930,8 +3114,11 @@
 
       function updateRatePreview() {
         const rate = Number(document.getElementById('emp-rate').value) || 0;
+        const rawPct = document.getElementById('emp-sunday-bonus')?.value;
+        const defaultPct = (state.company && state.company.defaultSundayBonusPct !== undefined && state.company.defaultSundayBonusPct !== '') ? Number(state.company.defaultSundayBonusPct) : 50;
+        const pct = (rawPct !== undefined && rawPct !== '') ? Math.max(0, Number(rawPct) || 0) : defaultPct;
         document.getElementById('emp-rate-preview').textContent =
-          `Per jam / Lembur: ${formatRupiah(rate / 8)} • Hari Minggu: ${formatRupiah(rate * 1.5)}`;
+          `Per jam / Lembur: ${formatRupiah(rate / 8)} • Hari Minggu (+${pct}%): ${formatRupiah(rate * (1 + pct / 100))}`;
       }
 
       function openSettingsModal() {
@@ -2940,6 +3127,7 @@
         document.getElementById('company-address-input').value = state.company.address || '';
         document.getElementById('company-signer-input').value = state.company.signer || '';
         document.getElementById('company-app-url-input').value = state.company.appUrl || '';
+        document.getElementById('company-sunday-bonus-input').value = (state.company.defaultSundayBonusPct !== undefined && state.company.defaultSundayBonusPct !== '') ? state.company.defaultSundayBonusPct : 50;
         const modal = document.getElementById('settings-modal');
         modal.classList.remove('hidden');
         modal.classList.add('flex');
@@ -2954,7 +3142,7 @@
       function exportPayrollCsv() {
         const sat = state.selectedWeekSat;
         const sun = addDays(sat, -6);
-        const headers = ['Nama', 'Jabatan', 'Gaji Harian', 'Hari Normal', 'Jam Normal', 'Upah Normal', 'Hari Minggu', 'Jam Minggu', 'Upah Minggu (+50%)', 'Jam Lembur', 'Upah Lembur', 'Total Gaji'];
+        const headers = ['Nama', 'Jabatan', 'Gaji Harian', 'Hari Normal', 'Jam Normal', 'Upah Normal', 'Hari Minggu', 'Jam Minggu', 'Upah Minggu', 'Jam Lembur', 'Upah Lembur', 'Kurang Lembur Mgg Lalu (Jam)', 'Upah Kurang Lembur', 'Catatan Kurang Lembur', 'Total Gaji'];
         const rows = getFilteredEmployeesByLocation().map((emp) => {
           const s = calculateEmployeeWeek(emp, sat);
           return [
@@ -2969,6 +3157,9 @@
             Math.round(s.sundayPay),
             s.totalOvertimeHours,
             Math.round(s.totalOvertimePay),
+            s.carryOverOtHours,
+            Math.round(s.carryOverOtPay),
+            `"${(s.carryOverOtNote || '').replace(/"/g, '""')}"`,
             Math.round(s.totalPay)
           ].join(',');
         });
@@ -2996,7 +3187,7 @@
         const dayHeaders = weekDates.map((dateStr) => {
           const d = parseDateStr(dateStr);
           const isSun = d.getDay() === 0;
-          return `<th colspan="2" class="w-[9.2%] py-1.5 px-0.5 text-center align-middle border border-slate-300 ${isSun ? 'bg-amber-50 text-amber-900' : 'bg-slate-50 text-slate-700'}">
+          return `<th colspan="2" class="w-[8.8%] py-1.5 px-0.5 text-center align-middle border border-slate-300 ${isSun ? 'bg-amber-50 text-amber-900' : 'bg-slate-50 text-slate-700'}">
             <div>${DAY_SHORT[d.getDay()]}</div>
             <div class="text-[10px] font-normal">${d.getDate()}/${d.getMonth() + 1}</div>
           </th>`;
@@ -3005,16 +3196,18 @@
         const daySubHeaders = weekDates.map((dateStr) => {
           const isSun = parseDateStr(dateStr).getDay() === 0;
           const bg = isSun ? 'bg-amber-50/70 text-amber-900' : 'bg-slate-50 text-slate-600';
-          return `<th class="w-[4.6%] py-1 px-0.5 text-center align-middle border border-slate-300 text-[9px] font-semibold leading-tight ${bg}">Jam Kerja</th><th class="w-[4.6%] py-1 px-0.5 text-center align-middle border border-slate-300 text-[9px] font-semibold leading-tight ${bg}">Jam Lembur</th>`;
+          return `<th class="w-[4.4%] py-1 px-0.5 text-center align-middle border border-slate-300 text-[9px] font-semibold leading-tight ${bg}">Jam Kerja</th><th class="w-[4.4%] py-1 px-0.5 text-center align-middle border border-slate-300 text-[9px] font-semibold leading-tight ${bg}">Jam Lembur</th>`;
         }).join('');
 
         const locPrintAttEmps = getFilteredEmployeesByLocation();
         const rowsHtml = locPrintAttEmps.length === 0
-          ? `<tr><td colspan="18" class="py-6 text-center text-slate-500 border border-slate-300">Belum ada data karyawan.</td></tr>`
+          ? `<tr><td colspan="19" class="py-6 text-center text-slate-500 border border-slate-300">Belum ada data karyawan.</td></tr>`
           : locPrintAttEmps.map((emp, idx) => {
               let totalPresentDays = 0;
               let totalWorkHours = 0;
               let totalOtHours = 0;
+              const adj = getWeeklyAdj(emp.id, sat);
+              const carryOt = adj.carryOverOtHours || 0;
 
               const dayCells = weekDates.map((dateStr) => {
                 const rec = (state.attendance[dateStr] && state.attendance[dateStr][emp.id]) || { present: false, workHours: 0, overtimeHours: 0 };
@@ -3038,9 +3231,10 @@
                   <td class="py-1.5 px-1.5 align-middle border border-slate-300 font-semibold text-slate-900 truncate">
                     ${escapeHtml(emp.name)}
                   </td>
+                  <td class="py-1.5 px-0.5 text-center align-middle border border-slate-300 whitespace-nowrap bg-amber-50/30 ${carryOt > 0 ? 'text-amber-800 font-semibold' : 'text-slate-300'}">${carryOt > 0 ? `+${carryOt} L` : '-'}</td>
                   ${dayCells}
                   <td class="py-1.5 px-1 text-center align-middle border border-slate-300 font-semibold text-slate-900 whitespace-nowrap">${totalPresentDays} hr</td>
-                  <td class="py-1.5 px-1 text-center align-middle border border-slate-300 font-semibold text-emerald-700 whitespace-nowrap">${Number(totalOtHours.toFixed(2))} jam</td>
+                  <td class="py-1.5 px-1 text-center align-middle border border-slate-300 font-semibold text-emerald-700 whitespace-nowrap">${Number((totalOtHours + carryOt).toFixed(2))} jam</td>
                 </tr>
               `;
             }).join('');
@@ -3052,11 +3246,12 @@
             <table class="att-report-table w-full table-fixed border-collapse text-xs">
               <thead>
                 <tr class="text-[11px] font-semibold uppercase">
-                  <th rowspan="2" class="w-[3%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">No</th>
-                  <th rowspan="2" class="w-[17%] py-2 px-1.5 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">Nama Karyawan</th>
+                  <th rowspan="2" class="w-[2.8%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">No</th>
+                  <th rowspan="2" class="w-[15.6%] py-2 px-1.5 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">Nama Karyawan</th>
+                  <th rowspan="2" class="w-[5.2%] py-1.5 px-0.5 text-center align-middle border border-slate-300 bg-amber-50 text-amber-900 leading-tight text-[9px]">+ PIUTANG<br>LEMBUR</th>
                   ${dayHeaders}
-                  <th rowspan="2" class="w-[7.8%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">Hari Kerja</th>
-                  <th rowspan="2" class="w-[7.8%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">Lembur</th>
+                  <th rowspan="2" class="w-[7.4%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">Hari Kerja</th>
+                  <th rowspan="2" class="w-[7.4%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">Lembur</th>
                 </tr>
                 <tr class="uppercase">
                   ${daySubHeaders}
@@ -3264,6 +3459,19 @@
 
       document.getElementById('attendance-list-wrap').addEventListener('change', (e) => {
         if (isVisitorUser()) { renderAttendance(); return; }
+        const sunPctInput = e.target.closest('[data-action="set-sunday-bonus"]');
+        if (sunPctInput) {
+          const empId = sunPctInput.dataset.emp;
+          const pct = Math.max(0, Math.min(300, Number(sunPctInput.value) || 0));
+          if (!state.attendance[state.selectedDate]) state.attendance[state.selectedDate] = {};
+          const prev = state.attendance[state.selectedDate][empId] || { present: true, workHours: 8, overtimeHours: 0 };
+          state.attendance[state.selectedDate][empId] = { ...prev, sundayBonusPct: pct };
+          const empObj = state.employees.find((x) => x.id === empId);
+          logAudit('absensi', `Bonus Minggu ${empObj ? empObj.name : empId}: +${pct}% tgl ${state.selectedDate}`);
+          saveState();
+          renderAttendance();
+          return;
+        }
         const checkInInput = e.target.closest('[data-action="set-checkin"]');
         if (checkInInput) {
           const empId = checkInInput.dataset.emp;
@@ -3412,6 +3620,39 @@
       });
 
       document.getElementById('attendance-list-wrap').addEventListener('input', (e) => {
+        const sunLive = e.target.closest('[data-action="set-sunday-bonus"]');
+        if (sunLive && !isVisitorUser()) {
+          const empId = sunLive.dataset.emp;
+          const rawVal = sunLive.value;
+          if (rawVal === '') return;
+          const pct = Math.max(0, Math.min(300, Number(rawVal) || 0));
+          if (!state.attendance[state.selectedDate]) state.attendance[state.selectedDate] = {};
+          const prev = state.attendance[state.selectedDate][empId] || { present: true, workHours: 8, overtimeHours: 0 };
+          state.attendance[state.selectedDate][empId] = { ...prev, sundayBonusPct: pct };
+          const empObj = state.employees.find((x) => x.id === empId);
+          if (empObj) {
+            const c = calculateDayPay(empObj, state.selectedDate, state.attendance[state.selectedDate][empId]);
+            document.querySelectorAll(`[data-row-total="${empId}"]`).forEach((el) => { el.textContent = formatRupiah(c.totalPay); });
+            document.querySelectorAll(`[data-row-breakdown="${empId}"]`).forEach((el) => {
+              const parts = [];
+              if (c.isPartial) parts.push(`<span class="text-amber-700">${c.workHours}/8 jam (${formatRupiah(c.basePay)})</span>`);
+              else if (c.workHours > 0) parts.push(`Pokok ${formatRupiah(c.basePay)}`);
+              if (c.sundayBonus > 0) parts.push(`<span class="text-amber-700">+${c.sundayBonusPct}% Minggu (${formatRupiah(c.sundayBonus)})</span>`);
+              if (c.overtimePay > 0) parts.push(`<span class="text-emerald-700">Lembur ${formatRupiah(c.overtimePay)}</span>`);
+              el.innerHTML = parts.join(' &bull; ');
+            });
+          }
+          // Update daily total KPI live without rebuilding DOM
+          let liveTotalPay = 0;
+          const dayRecsLive = state.attendance[state.selectedDate] || {};
+          getFilteredEmployeesByLocation().forEach((em) => {
+            const cc = calculateDayPay(em, state.selectedDate, dayRecsLive[em.id] || { present: false, workHours: 0, overtimeHours: 0 });
+            if (cc.present) liveTotalPay += cc.totalPay;
+          });
+          const dtPayEl = document.getElementById('daily-total-pay');
+          if (dtPayEl) dtPayEl.textContent = formatRupiah(liveTotalPay);
+          return;
+        }
         const timeEl = e.target.closest('[data-action="set-checkin"], [data-action="set-checkout"]');
         if (!timeEl) return;
         let digits = timeEl.value.replace(/[^0-9]/g, '').slice(0, 4);
@@ -3485,13 +3726,33 @@
       });
 
       document.getElementById('btn-print-slip').addEventListener('click', () => {
-        window.print();
+        if (!state.employees || state.employees.length === 0) {
+          showToast('Belum ada data karyawan untuk dicetak.', 'error');
+          return;
+        }
+        renderSlip();
+        document.body.classList.remove('printing-attendance', 'printing-slips-6up', 'printing-payroll-recap', 'printing-qr-cards');
+        document.body.classList.add('printing-single-slip');
+        const cleanup = () => {
+          document.body.classList.remove('printing-single-slip');
+          window.removeEventListener('afterprint', cleanup);
+        };
+        window.addEventListener('afterprint', cleanup);
+        setTimeout(() => {
+          try {
+            window.print();
+          } catch (err) {
+            showToast('Dialog cetak diblokir browser. Izinkan popup cetak lalu coba lagi.', 'error');
+          }
+          setTimeout(cleanup, 1200);
+        }, 80);
       });
 
       document.getElementById('btn-add-employee').addEventListener('click', () => openEmployeeModal());
       document.getElementById('btn-close-employee-modal').addEventListener('click', closeEmployeeModal);
       document.getElementById('btn-cancel-employee-modal').addEventListener('click', closeEmployeeModal);
       document.getElementById('emp-rate').addEventListener('input', updateRatePreview);
+      document.getElementById('emp-sunday-bonus').addEventListener('input', updateRatePreview);
 
       document.getElementById('emp-location').addEventListener('change', (e) => {
         const id = document.getElementById('emp-id').value.trim();
@@ -3521,13 +3782,20 @@
         if (id) {
           const idx = state.employees.findIndex((emp) => emp.id === id);
           if (idx !== -1) {
-            state.employees[idx] = { ...state.employees[idx], location, empCode, name, role, dailyRate };
+            const rawSunPct = document.getElementById('emp-sunday-bonus').value.trim();
+            const sundayBonusPct = rawSunPct !== '' ? Math.max(0, Math.min(300, Number(rawSunPct) || 0)) : undefined;
+            const nextEmp = { ...state.employees[idx], location, empCode, name, role, dailyRate };
+            if (sundayBonusPct !== undefined) nextEmp.sundayBonusPct = sundayBonusPct; else delete nextEmp.sundayBonusPct;
+            state.employees[idx] = nextEmp;
           }
           logAudit('karyawan', `Memperbarui data karyawan ${name} (${empCode}, ${location}, Rp ${dailyRate.toLocaleString('id-ID')}/hr)`);
           showToast('Data karyawan diperbarui');
         } else {
           const newId = 'emp-' + Date.now();
-          state.employees.push({ id: newId, location, empCode, name, role, dailyRate });
+          const rawSunPctAdd = document.getElementById('emp-sunday-bonus').value.trim();
+          const newEmp = { id: newId, location, empCode, name, role, dailyRate };
+          if (rawSunPctAdd !== '') newEmp.sundayBonusPct = Math.max(0, Math.min(300, Number(rawSunPctAdd) || 0));
+          state.employees.push(newEmp);
           logAudit('karyawan', `Menambahkan karyawan baru ${name} (${empCode}, ${location}, Rp ${dailyRate.toLocaleString('id-ID')}/hr)`);
           showToast('Karyawan baru ditambahkan');
         }
@@ -3585,7 +3853,8 @@
           name: document.getElementById('company-name-input').value.trim() || 'PT Marindo Jaya Maros',
           address: document.getElementById('company-address-input').value.trim(),
           signer: document.getElementById('company-signer-input').value.trim(),
-          appUrl: document.getElementById('company-app-url-input').value.trim()
+          appUrl: document.getElementById('company-app-url-input').value.trim(),
+          defaultSundayBonusPct: Math.max(0, Math.min(300, Number(document.getElementById('company-sunday-bonus-input').value) || 0))
         };
         logAudit('pengaturan', `Memperbarui info usaha (${state.company.name})`);
         saveState();
@@ -3641,7 +3910,7 @@
 
         const buildManualSection = (sectionLoc, empList, isFollowUp) => {
           const rowsHtml = empList.length === 0
-            ? `<tr><td colspan="24" class="py-6 text-center text-slate-500 border border-slate-400">Belum ada data karyawan di ${escapeHtml(sectionLoc)}.</td></tr>`
+            ? `<tr><td colspan="25" class="py-6 text-center text-slate-500 border border-slate-400">Belum ada data karyawan di ${escapeHtml(sectionLoc)}.</td></tr>`
             : empList.map((emp, idx) => {
                 const zebra = idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white';
                 const blankCells = weekDates.map((dateStr) => {
@@ -3658,6 +3927,7 @@
                   <tr class="text-[11px] leading-tight ${zebra}">
                     <td class="py-0.5 px-1.5 text-center border border-slate-400 text-slate-600 font-medium">${idx + 1}</td>
                     <td class="py-0.5 px-2 border border-slate-400 whitespace-nowrap font-semibold text-slate-900">${escapeHtml(emp.name)}</td>
+                    <td class="border border-slate-400 px-1 py-0.5 text-center text-[10px] font-semibold text-amber-800 bg-amber-50/30 whitespace-nowrap min-w-[46px]">${(() => { const a = getWeeklyAdj(emp.id, sat); return a.carryOverOtHours > 0 ? `+${a.carryOverOtHours}j` : ''; })()}</td>
                     ${blankCells}
                     <td class="border border-slate-400 px-1 py-0.5 min-w-[55px]"></td>
                   </tr>
@@ -3679,6 +3949,7 @@
                     <tr class="text-[11px] font-semibold uppercase">
                       <th rowspan="2" class="py-1.5 px-1.5 text-center border border-slate-400 border-b-2 border-b-slate-600 bg-slate-100 text-slate-800 w-8">No</th>
                       <th rowspan="2" class="py-1.5 px-2 text-left border border-slate-400 border-b-2 border-b-slate-600 bg-slate-100 text-slate-800 min-w-[130px]">Nama Karyawan</th>
+                      <th rowspan="2" class="py-1.5 px-1 text-center border border-slate-400 border-b-2 border-b-slate-600 bg-amber-50 text-amber-900 leading-tight text-[9px] min-w-[46px]">+ PIUTANG<br>LEMBUR</th>
                       ${dayHeaders}
                       <th rowspan="2" class="py-1.5 px-1.5 text-center border border-slate-400 border-b-2 border-b-slate-600 bg-slate-100 text-slate-800">Ket.</th>
                     </tr>
@@ -3694,7 +3965,7 @@
                 <span><strong>Lokasi:</strong> ${escapeHtml(sectionLoc)}</span>
                 <span>&bull; <strong>Petunjuk:</strong> Isi jam <strong>Masuk</strong>, <strong>Pulang</strong>, dan jam <strong>Lembur</strong> pada tiap kolom hari</span>
                 <span>&bull; <strong>(-)</strong> = Tidak Hadir</span>
-                <span>&bull; Kolom <strong>Minggu</strong> = Bonus +50%</span>
+                <span>&bull; Kolom <strong>Minggu</strong> = Bonus sesuai input</span>
               </div>
 
               <div class="mt-5 grid grid-cols-2 gap-8 text-center text-xs text-slate-600">
@@ -4427,13 +4698,18 @@
                         <span class="font-medium text-slate-900">${formatRupiah(sum.normalPay)}</span>
                       </div>
                       <div class="flex justify-between text-slate-700">
-                        <span>Minggu +50% (${sum.sundayDays}hr / ${sum.sundayWorkHours}j)</span>
+                        <span>Minggu${(() => { const sd = sum.days.find((x) => x.isSunday && x.present); return sd ? ` +${sd.sundayBonusPct}%` : ''; })()} (${sum.sundayDays}hr / ${sum.sundayWorkHours}j)</span>
                         <span class="font-medium text-slate-900">${formatRupiah(sum.sundayPay)}</span>
                       </div>
                       <div class="flex justify-between text-slate-700">
                         <span>Lembur (${sum.totalOvertimeHours} jam)</span>
                         <span class="font-medium text-slate-900">${formatRupiah(sum.totalOvertimePay)}</span>
                       </div>
+                      ${sum.carryOverOtHours > 0 ? `
+                      <div class="flex justify-between text-amber-800 font-medium">
+                        <span>Krg Lmb Mgg Lalu (+${sum.carryOverOtHours}j)</span>
+                        <span>${formatRupiah(sum.carryOverOtPay)}</span>
+                      </div>` : ''}
                     </div>
                   </div>
 
@@ -4518,6 +4794,8 @@
         let totSundayPay = 0;
         let totOtHours = 0;
         let totOtPay = 0;
+        let totCarryOtHours = 0;
+        let totCarryOtPay = 0;
         let grandTotal = 0;
 
         const rowsHtml = summaries.map((s, idx) => {
@@ -4529,6 +4807,8 @@
           totSundayPay += s.sundayPay;
           totOtHours += s.totalOvertimeHours;
           totOtPay += s.totalOvertimePay;
+          totCarryOtHours += s.carryOverOtHours;
+          totCarryOtPay += s.carryOverOtPay;
           grandTotal += s.totalPay;
 
           return `
@@ -4538,8 +4818,9 @@
               <td class="py-[2px] px-1.5 border-r border-slate-300 font-semibold text-slate-900 whitespace-nowrap">${escapeHtml(s.emp.name)}</td>
               <td class="py-[2px] px-1.5 border-r border-slate-300 text-center text-slate-700 whitespace-nowrap">${formatRupiah(s.emp.dailyRate)}</td>
               <td class="py-[2px] px-1.5 border-r border-slate-300 text-center text-slate-700 whitespace-nowrap">${s.normalDays > 0 ? `${s.normalDays}hr (${s.normalWorkHours}j) &bull; ${formatRupiah(s.normalPay)}` : '-'}</td>
-              <td class="py-[2px] px-1.5 border-r border-slate-300 text-center whitespace-nowrap ${s.sundayDays > 0 ? 'text-amber-800 font-medium' : 'text-slate-400'}">${s.sundayDays > 0 ? `${s.sundayDays}hr (${s.sundayWorkHours}j) &bull; ${formatRupiah(s.sundayPay)}` : '-'}</td>
-              <td class="py-[2px] px-1.5 border-r border-slate-300 text-center whitespace-nowrap ${s.totalOvertimeHours > 0 ? 'text-emerald-800 font-medium' : 'text-slate-400'}">${s.totalOvertimeHours > 0 ? `${s.totalOvertimeHours}j &bull; ${formatRupiah(s.totalOvertimePay)}` : '-'}</td>
+              <td class="py-[2px] px-1.5 border-r border-slate-300 text-center whitespace-nowrap ${s.sundayDays > 0 ? 'text-amber-800 font-medium' : 'text-slate-400'}">${s.sundayDays > 0 ? `${s.sundayDays}hr (${s.sundayWorkHours}j${(() => { const sd = s.days.find((x) => x.isSunday && x.present); return sd ? ` +${sd.sundayBonusPct}%` : ''; })()}) &bull; ${formatRupiah(s.sundayPay)}` : '-'}</td>
+              <td class="py-[2px] px-1.5 border-r border-slate-300 text-center whitespace-nowrap ${s.totalOvertimeHours > 0 ? 'text-emerald-800 font-medium' : 'text-slate-400'}">${s.totalOvertimeHours > 0 ? `${Number(s.totalOvertimeHours.toFixed(2))}j &bull; ${formatRupiah(s.totalOvertimePay)}` : '-'}</td>
+              <td class="py-[2px] px-1.5 border-r border-slate-300 text-center whitespace-nowrap ${s.carryOverOtHours > 0 ? 'text-amber-800 font-medium' : 'text-slate-400'}">${s.carryOverOtHours > 0 ? `+${s.carryOverOtHours}j &bull; ${formatRupiah(s.carryOverOtPay)}` : '-'}</td>
               <td class="py-[2px] px-1.5 border-r border-slate-300 text-right font-bold text-slate-900 whitespace-nowrap">${formatRupiah(s.totalPay)}</td>
             </tr>
           `;
@@ -4562,18 +4843,20 @@
                   <th class="py-1 px-1.5 border-r border-slate-300 text-center">Nama Karyawan</th>
                   <th class="py-1 px-1.5 border-r border-slate-300 text-center">Gaji/Hr</th>
                   <th class="py-1 px-1.5 border-r border-slate-300 text-center">Normal (Sen&ndash;Sab)</th>
-                  <th class="py-1 px-1.5 border-r border-slate-300 text-center">Minggu (+50%)</th>
+                  <th class="py-1 px-1.5 border-r border-slate-300 text-center">Hari Minggu</th>
                   <th class="py-1 px-1.5 border-r border-slate-300 text-center">Lembur</th>
+                  <th class="py-1 px-1.5 border-r border-slate-300 text-center">Krg Lembur</th>
                   <th class="py-1 px-1.5 border-r border-slate-300 text-center">Total Gaji</th>
                 </tr>
               </thead>
-              <tbody>${rowsHtml || '<tr><td colspan="8" class="py-6 text-center text-slate-500">Belum ada data karyawan.</td></tr>'}</tbody>
+              <tbody>${rowsHtml || '<tr><td colspan="9" class="py-6 text-center text-slate-500">Belum ada data karyawan.</td></tr>'}</tbody>
               <tfoot>
                 <tr class="bg-slate-100 border-t-2 border-slate-800 text-[9px] font-bold text-slate-900 leading-tight">
                   <td colspan="4" class="py-1 px-1.5 border-x border-slate-300 text-right uppercase">Total Keseluruhan</td>
                   <td class="py-1 px-1.5 border-r border-slate-300 text-center whitespace-nowrap">${totNormalDays}hr (${totNormalHours}j) &bull; ${formatRupiah(totNormalPay)}</td>
                   <td class="py-1 px-1.5 border-r border-slate-300 text-center whitespace-nowrap">${totSundayDays}hr (${totSundayHours}j) &bull; ${formatRupiah(totSundayPay)}</td>
-                  <td class="py-1 px-1.5 border-r border-slate-300 text-center whitespace-nowrap">${totOtHours}j &bull; ${formatRupiah(totOtPay)}</td>
+                  <td class="py-1 px-1.5 border-r border-slate-300 text-center whitespace-nowrap">${Number(totOtHours.toFixed(2))}j &bull; ${formatRupiah(totOtPay)}</td>
+                  <td class="py-1 px-1.5 border-r border-slate-300 text-center whitespace-nowrap ${totCarryOtHours > 0 ? 'text-amber-800' : 'text-slate-400'}">${totCarryOtHours > 0 ? `+${Number(totCarryOtHours.toFixed(2))}j &bull; ${formatRupiah(totCarryOtPay)}` : '-'}</td>
                   <td class="py-1 px-1.5 border-r border-slate-300 text-right text-emerald-800 whitespace-nowrap">${formatRupiah(grandTotal)}</td>
                 </tr>
               </tfoot>
@@ -4696,14 +4979,22 @@
                   <div class="text-xs font-bold text-slate-900 mt-0.5">${formatRupiah(slipData.np)}</div>
                 </div>
                 <div class="rounded-xl bg-amber-50/70 border border-amber-200 p-2">
-                  <div class="text-[10px] text-amber-800">Minggu (${slipData.sd}hr/${slipData.sh}j)</div>
+                  <div class="text-[10px] text-amber-800">Minggu${slipData.sd > 0 && slipData.spct > 0 ? ` +${slipData.spct}%` : ''} (${slipData.sd}hr/${slipData.sh}j)</div>
                   <div class="text-xs font-bold text-amber-900 mt-0.5">${formatRupiah(slipData.sp)}</div>
                 </div>
                 <div class="rounded-xl bg-emerald-50/70 border border-emerald-200 p-2">
-                  <div class="text-[10px] text-emerald-800">Lembur (${slipData.oh} jam)</div>
+                  <div class="text-[10px] text-emerald-800">Lembur (${Number((Number(slipData.oh) || 0).toFixed(2))} jam)</div>
                   <div class="text-xs font-bold text-emerald-900 mt-0.5">${formatRupiah(slipData.op)}</div>
                 </div>
               </div>
+              ${Number(slipData.co) > 0 ? `
+              <div class="rounded-xl bg-amber-50 border border-amber-200 px-3 py-2 flex items-center justify-between gap-2">
+                <div class="min-w-0">
+                  <div class="text-[11px] font-bold text-amber-900">Piutang Lembur (+${Number(slipData.co)} jam)</div>
+                  ${slipData.cn ? `<div class="text-[10px] text-amber-800/90 leading-snug truncate">${escapeHtml(slipData.cn)}</div>` : ''}
+                </div>
+                <div class="text-xs font-extrabold text-amber-900 whitespace-nowrap shrink-0">${formatRupiah(slipData.cp || 0)}</div>
+              </div>` : ''}
               <div class="border border-slate-200 rounded-xl overflow-hidden">
                 <table class="w-full text-left border-collapse">
                   <thead>
@@ -4750,8 +5041,12 @@
               sd: sum.sundayDays,
               sh: sum.sundayWorkHours,
               sp: Math.round(sum.sundayPay),
-              oh: sum.totalOvertimeHours,
+              spct: (() => { const sd = sum.days.find((x) => x.isSunday && x.present); return sd ? sd.sundayBonusPct : 0; })(),
+              oh: Number((sum.totalOvertimeHours || 0).toFixed(2)),
               op: Math.round(sum.totalOvertimePay),
+              co: sum.carryOverOtHours || 0,
+              cp: Math.round(sum.carryOverOtPay || 0),
+              cn: sum.carryOverOtNote || '',
               tp: Math.round(sum.totalPay),
               d: sum.days.map((d) => [d.present ? 1 : 0, d.workHours || 0, d.overtimeHours || 0, Math.round(d.totalPay || 0)])
             });
@@ -4791,8 +5086,12 @@
               sd: sum.sundayDays,
               sh: sum.sundayWorkHours,
               sp: Math.round(sum.sundayPay),
-              oh: sum.totalOvertimeHours,
+              spct: (() => { const sd = sum.days.find((x) => x.isSunday && x.present); return sd ? sd.sundayBonusPct : 0; })(),
+              oh: Number((sum.totalOvertimeHours || 0).toFixed(2)),
               op: Math.round(sum.totalOvertimePay),
+              co: sum.carryOverOtHours || 0,
+              cp: Math.round(sum.carryOverOtPay || 0),
+              cn: sum.carryOverOtNote || '',
               tp: Math.round(sum.totalPay),
               d: sum.days.map((d) => [d.present ? 1 : 0, d.workHours || 0, d.overtimeHours || 0, Math.round(d.totalPay || 0)])
             });
@@ -5307,7 +5606,8 @@
           attendance: state.attendance,
           deductOvertimeBreak: state.deductOvertimeBreak !== false,
           selectedWeekSat: state.selectedWeekSat,
-          auditLogs: Array.isArray(state.auditLogs) ? state.auditLogs : []
+          auditLogs: Array.isArray(state.auditLogs) ? state.auditLogs : [],
+          weeklyAdjustments: state.weeklyAdjustments && typeof state.weeklyAdjustments === 'object' ? state.weeklyAdjustments : {}
         };
         const blob = new Blob([JSON.stringify(exportObj, null, 2)], { type: 'application/json;charset=utf-8' });
         const url = URL.createObjectURL(blob);
@@ -5416,6 +5716,9 @@
                 if (Array.isArray(parsed.auditLogs)) {
                   state.auditLogs = parsed.auditLogs.slice(0, 150);
                 }
+                if (parsed.weeklyAdjustments && typeof parsed.weeklyAdjustments === 'object') {
+                  state.weeklyAdjustments = parsed.weeklyAdjustments;
+                }
                 logAudit('backup', `Restore data dari file "${file.name}" (${empCount} karyawan, ${dateCount} tgl absensi)`);
                 saveState();
                 closeBackupModal();
@@ -5452,18 +5755,236 @@
         renderAuditLogs();
       });
 
-      document.getElementById('btn-clear-audit').addEventListener('click', () => {
-        if (isVisitorUser()) return;
-        openConfirm(
-          'Kosongkan Riwayat Perubahan?',
-          'Seluruh catatan log aktivitas yang tersimpan akan dihapus.',
-          () => {
-            state.auditLogs = [];
-            saveState();
-            renderAuditLogs();
-            showToast('Riwayat perubahan dikosongkan.');
-          }
+
+
+      // === Hutang / Kurang Lembur Minggu Lalu (Dukung Input Seragam) ===
+      let carrySelectedEmpIds = new Set();
+
+      function getWeeklyAdj(empId, sat) {
+        if (!state.weeklyAdjustments || !state.weeklyAdjustments[sat]) return { carryOverOtHours: 0, note: '' };
+        const rec = state.weeklyAdjustments[sat][empId];
+        if (!rec) return { carryOverOtHours: 0, note: '' };
+        return { carryOverOtHours: Math.max(0, Number(rec.carryOverOtHours) || 0), note: String(rec.note || '') };
+      }
+
+      function updateCarryOtPreview() {
+        const hrs = Math.max(0, Number(document.getElementById('carry-ot-hours')?.value) || 0);
+        let totalPay = 0;
+        carrySelectedEmpIds.forEach((empId) => {
+          const emp = state.employees.find((x) => x.id === empId);
+          if (emp) totalPay += hrs * (emp.dailyRate / 8);
+        });
+        const el = document.getElementById('carry-ot-preview-pay');
+        if (el) el.textContent = formatRupiah(totalPay);
+        const countEl = document.getElementById('carry-ot-selected-count');
+        if (countEl) countEl.textContent = String(carrySelectedEmpIds.size);
+      }
+
+      function renderCarryOtEmpChecklist() {
+        const listEl = document.getElementById('carry-ot-emp-list');
+        if (!listEl) return;
+        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
+        const q = (document.getElementById('carry-ot-search')?.value || '').trim().toLowerCase();
+        const emps = getFilteredEmployeesByLocation().filter((emp) =>
+          !q || (emp.name || '').toLowerCase().includes(q) || (emp.empCode || '').toLowerCase().includes(q)
         );
+        if (emps.length === 0) {
+          listEl.innerHTML = '<div class="py-4 text-center text-xs text-slate-400">Tidak ada karyawan yang cocok.</div>';
+          updateCarryOtPreview();
+          return;
+        }
+        listEl.innerHTML = emps.map((emp) => {
+          const checked = carrySelectedEmpIds.has(emp.id);
+          const cur = getWeeklyAdj(emp.id, sat);
+          return `
+            <label class="flex items-center justify-between gap-2 px-3 py-1.5 hover:bg-amber-50/60 cursor-pointer select-none">
+              <div class="flex items-center gap-2 min-w-0">
+                <input type="checkbox" data-carry-emp="${emp.id}" ${checked ? 'checked' : ''} class="w-4 h-4 rounded border-slate-300 text-amber-600 focus:ring-amber-500 shrink-0" />
+                <span class="text-xs font-semibold text-slate-800 truncate">${escapeHtml(emp.name)}</span>
+                <span class="text-[10px] text-slate-400 shrink-0">${escapeHtml(emp.empCode || emp.id)}</span>
+              </div>
+              <div class="text-[10px] shrink-0 ${cur.carryOverOtHours > 0 ? 'text-amber-800 font-semibold' : 'text-slate-300'}">${cur.carryOverOtHours > 0 ? `+${cur.carryOverOtHours}j` : '-'}</div>
+            </label>
+          `;
+        }).join('');
+        updateCarryOtPreview();
+      }
+
+      function renderCarryOtList() {
+        const listEl = document.getElementById('carry-ot-list');
+        const countEl = document.getElementById('carry-ot-list-count');
+        if (!listEl) return;
+        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
+        const weekAdj = (state.weeklyAdjustments && state.weeklyAdjustments[sat]) || {};
+        const entries = Object.keys(weekAdj)
+          .map((empId) => {
+            const emp = state.employees.find((x) => x.id === empId);
+            const rec = weekAdj[empId];
+            if (!emp || !rec || !(Number(rec.carryOverOtHours) > 0)) return null;
+            return { emp, hours: Number(rec.carryOverOtHours), note: String(rec.note || '') };
+          })
+          .filter(Boolean)
+          .sort((a, b) => (a.emp.name || '').localeCompare(b.emp.name || ''));
+
+        if (countEl) countEl.textContent = `${entries.length} karyawan`;
+        if (entries.length === 0) {
+          listEl.innerHTML = '<div class="py-6 text-center text-xs text-slate-400">Belum ada kekurangan lembur yang dicatat untuk minggu ini.</div>';
+          return;
+        }
+        listEl.innerHTML = entries.map(({ emp, hours, note }) => `
+          <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
+            <div class="min-w-0">
+              <div class="font-semibold text-slate-900 truncate">${escapeHtml(emp.name)} <span class="text-slate-400 font-normal">(${escapeHtml(emp.empCode || emp.id)})</span></div>
+              <div class="text-[11px] text-amber-800">+${hours} jam &bull; ${formatRupiah(hours * (emp.dailyRate / 8))}${note ? ` &bull; ${escapeHtml(note)}` : ''}</div>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button type="button" data-carry-edit="${emp.id}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">Ubah</button>
+              <button type="button" data-carry-del="${emp.id}" class="px-2 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-medium">Hapus</button>
+            </div>
+          </div>
+        `).join('');
+      }
+
+      function openCarryOtModal(preselectEmpId = '') {
+        if (isVisitorUser()) { showToast('Mode Visitor: Hanya akses lihat.', 'error'); return; }
+        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
+        const sun = addDays(sat, -6);
+        document.getElementById('carry-ot-period-label').textContent = `Periode Gaji: ${formatShortDate(sun)} - ${formatShortDate(sat)}`;
+        carrySelectedEmpIds = new Set();
+        document.getElementById('carry-ot-search').value = '';
+        if (preselectEmpId) {
+          carrySelectedEmpIds.add(preselectEmpId);
+          const cur = getWeeklyAdj(preselectEmpId, sat);
+          document.getElementById('carry-ot-hours').value = cur.carryOverOtHours > 0 ? String(cur.carryOverOtHours) : '';
+          document.getElementById('carry-ot-note').value = cur.note || '';
+        } else {
+          document.getElementById('carry-ot-hours').value = '';
+          document.getElementById('carry-ot-note').value = '';
+        }
+        renderCarryOtEmpChecklist();
+        renderCarryOtList();
+        const modal = document.getElementById('carry-ot-modal');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function closeCarryOtModal() {
+        const modal = document.getElementById('carry-ot-modal');
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+
+      document.getElementById('btn-open-carry-ot-att').addEventListener('click', () => openCarryOtModal());
+      document.getElementById('btn-open-carry-ot-pay').addEventListener('click', () => openCarryOtModal());
+      document.getElementById('btn-close-carry-ot').addEventListener('click', closeCarryOtModal);
+      document.getElementById('btn-done-carry-ot').addEventListener('click', closeCarryOtModal);
+
+      document.getElementById('carry-ot-search').addEventListener('input', renderCarryOtEmpChecklist);
+      document.getElementById('carry-ot-hours').addEventListener('input', updateCarryOtPreview);
+
+      document.getElementById('carry-ot-emp-list').addEventListener('change', (e) => {
+        const cb = e.target.closest('input[data-carry-emp]');
+        if (!cb) return;
+        if (cb.checked) carrySelectedEmpIds.add(cb.dataset.carryEmp);
+        else carrySelectedEmpIds.delete(cb.dataset.carryEmp);
+        updateCarryOtPreview();
+      });
+
+      document.getElementById('btn-carry-select-all').addEventListener('click', () => {
+        getFilteredEmployeesByLocation().forEach((emp) => carrySelectedEmpIds.add(emp.id));
+        renderCarryOtEmpChecklist();
+      });
+
+      document.getElementById('btn-carry-select-existing').addEventListener('click', () => {
+        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
+        carrySelectedEmpIds = new Set(
+          getFilteredEmployeesByLocation()
+            .filter((emp) => getWeeklyAdj(emp.id, sat).carryOverOtHours > 0)
+            .map((emp) => emp.id)
+        );
+        renderCarryOtEmpChecklist();
+      });
+
+      document.getElementById('btn-carry-select-none').addEventListener('click', () => {
+        carrySelectedEmpIds.clear();
+        renderCarryOtEmpChecklist();
+      });
+
+      document.getElementById('carry-ot-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        if (carrySelectedEmpIds.size === 0) {
+          showToast('Pilih minimal 1 karyawan terlebih dahulu.', 'error');
+          return;
+        }
+        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
+        const hrs = Math.max(0, Number(document.getElementById('carry-ot-hours').value) || 0);
+        const note = document.getElementById('carry-ot-note').value.trim();
+        if (!state.weeklyAdjustments || typeof state.weeklyAdjustments !== 'object') state.weeklyAdjustments = {};
+        if (!state.weeklyAdjustments[sat]) state.weeklyAdjustments[sat] = {};
+
+        let count = 0;
+        const names = [];
+        carrySelectedEmpIds.forEach((empId) => {
+          const emp = state.employees.find((x) => x.id === empId);
+          if (!emp) return;
+          if (hrs > 0) {
+            state.weeklyAdjustments[sat][empId] = { carryOverOtHours: Number(hrs.toFixed(2)), note };
+          } else {
+            delete state.weeklyAdjustments[sat][empId];
+          }
+          count += 1;
+          names.push(emp.name);
+        });
+
+        if (hrs > 0) {
+          const label = count === 1 ? names[0] : `${count} karyawan (seragam)`;
+          logAudit('absensi', `Kurang lembur minggu lalu ${label}: +${Number(hrs.toFixed(2))} jam (${note || 'tanpa catatan'}) periode ${sat}`);
+        } else {
+          const label = count === 1 ? names[0] : `${count} karyawan (seragam)`;
+          logAudit('absensi', `Menghapus kurang lembur minggu lalu ${label} periode ${sat}`);
+        }
+        saveState();
+        renderCarryOtEmpChecklist();
+        renderCarryOtList();
+        renderAll();
+        showToast(hrs > 0
+          ? `Kurang lembur +${Number(hrs.toFixed(2))} jam diterapkan ke ${count} karyawan.`
+          : `Catatan kurang lembur dihapus untuk ${count} karyawan.`);
+      });
+
+      document.getElementById('carry-ot-list').addEventListener('click', (e) => {
+        const sat = state.selectedWeekSat || getWeekSaturday(state.selectedDate);
+        const editBtn = e.target.closest('[data-carry-edit]');
+        if (editBtn) {
+          const empId = editBtn.dataset.carryEdit;
+          carrySelectedEmpIds = new Set([empId]);
+          const cur = getWeeklyAdj(empId, sat);
+          document.getElementById('carry-ot-hours').value = cur.carryOverOtHours > 0 ? String(cur.carryOverOtHours) : '';
+          document.getElementById('carry-ot-note').value = cur.note || '';
+          renderCarryOtEmpChecklist();
+          return;
+        }
+        const delBtn = e.target.closest('[data-carry-del]');
+        if (delBtn) {
+          const empId = delBtn.dataset.carryDel;
+          const emp = state.employees.find((x) => x.id === empId);
+          if (state.weeklyAdjustments && state.weeklyAdjustments[sat]) {
+            delete state.weeklyAdjustments[sat][empId];
+          }
+          carrySelectedEmpIds.delete(empId);
+          logAudit('absensi', `Menghapus kurang lembur minggu lalu ${emp ? emp.name : empId} periode ${sat}`);
+          saveState();
+          renderCarryOtEmpChecklist();
+          renderCarryOtList();
+          renderAll();
+          showToast('Catatan kurang lembur dihapus.');
+        }
+      });
+
+            document.getElementById('payroll-tbody').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-action="edit-carry-ot"]');
+        if (btn) openCarryOtModal(btn.dataset.emp);
       });
 
     })();
