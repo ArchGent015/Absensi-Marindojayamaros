@@ -150,13 +150,15 @@
         max-width: 100% !important;
       }
       body.printing-single-slip #app-shell > *:not(#main-workspace),
-      body.printing-single-slip #main-workspace > *:not(#tab-slip),
+      body.printing-single-slip #main-workspace > div > *:not(#tab-slip),
+      body.printing-single-slip .tab-panel:not(#tab-slip),
       body.printing-single-slip #tab-slip > *:not(#payslip-container),
       body.printing-single-slip .no-print {
         display: none !important;
       }
       body.printing-single-slip #app-shell,
       body.printing-single-slip #main-workspace,
+      body.printing-single-slip #main-workspace > div,
       body.printing-single-slip #tab-slip {
         display: block !important;
         margin: 0 !important;
