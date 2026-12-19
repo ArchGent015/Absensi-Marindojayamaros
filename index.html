@@ -1811,24 +1811,60 @@
         return String(name || '').trim().replace(/\s+/g, ' ').toLowerCase();
       }
 
-      function findDuplicateEmployeeByName(name, excludeEmpId = '') {
+      function findDuplicateEmployeeByName(name, excludeEmpId = '', targetLocation = '') {
         const norm = normalizeEmpName(name);
         if (!norm) return null;
-        return state.employees.find((e) => e.id !== excludeEmpId && normalizeEmpName(e.name) === norm) || null;
+        return state.employees.find((e) => {
+          if (e.id === excludeEmpId) return false;
+          if (normalizeEmpName(e.name) !== norm) return false;
+          if (targetLocation && (e.location || 'Gudang II') !== targetLocation) return false;
+          return true;
+        }) || null;
       }
 
-      function findPresentDuplicateOnDate(emp, dateStr) {
+      function findPresentDuplicateOnDate(emp, dateStr, isOvertimeOnly = false) {
         if (!emp) return null;
         const norm = normalizeEmpName(emp.name);
         if (!norm) return null;
+        const empLoc = emp.location || 'Gudang II';
         const dayRecs = state.attendance[dateStr] || {};
         for (const other of state.employees) {
           if (other.id === emp.id) continue;
-          if (normalizeEmpName(other.name) === norm) {
-            const rec = dayRecs[other.id];
-            if (rec && rec.present) {
-              return { emp: other, rec };
-            }
+          if (normalizeEmpName(other.name) !== norm) continue;
+          const rec = dayRecs[other.id];
+          if (!rec || !rec.present) continue;
+          const otherLoc = other.location || 'Gudang II';
+          // In the SAME warehouse, always block duplicates
+          if (otherLoc === empLoc) {
+            return { emp: other, rec };
+          }
+          // Across DIFFERENT warehouses: allow ONLY if one side is Lembur Saja (workHours === 0)
+          const otherWorkHrs = rec.workHours !== undefined ? Number(rec.workHours) : (rec.checkOutTime ? 8 : 0);
+          if (isOvertimeOnly || otherWorkHrs === 0) {
+            continue;
+          }
+          return { emp: other, rec };
+        }
+        return null;
+      }
+
+      function findOtherWarehouseTimeConflict(emp, dateStr, checkInTime) {
+        if (!emp || !checkInTime) return null;
+        const inMins = parseTimeToMins(checkInTime);
+        if (inMins === null) return null;
+        const norm = normalizeEmpName(emp.name);
+        if (!norm) return null;
+        const empLoc = emp.location || 'Gudang II';
+        const dayRecs = state.attendance[dateStr] || {};
+        for (const other of state.employees) {
+          if (other.id === emp.id) continue;
+          if (normalizeEmpName(other.name) !== norm) continue;
+          if ((other.location || 'Gudang II') === empLoc) continue;
+          const rec = dayRecs[other.id];
+          if (!rec || !rec.present || !rec.checkOutTime) continue;
+          const outMins = parseTimeToMins(rec.checkOutTime);
+          if (outMins !== null && inMins < outMins) {
+            return { emp: other, rec };
           }
         }
         return null;
@@ -3440,17 +3476,21 @@
         const prev = state.attendance[state.selectedDate][empId] || { present: false, workHours: 0, overtimeHours: 0 };
         if (val) {
           const empObj = state.employees.find((x) => x.id === empId);
-          const dupAtt = findPresentDuplicateOnDate(empObj, state.selectedDate);
-          if (dupAtt) {
+          const dupAtt = findPresentDuplicateOnDate(empObj, state.selectedDate, false);
+          if (dupAtt && (dupAtt.emp.location || 'Gudang II') === (empObj.location || 'Gudang II')) {
             showToast(`Ditolak: ${empObj.name} sudah hadir hari ini di ${dupAtt.emp.location || 'Gudang II'} (${dupAtt.emp.empCode || dupAtt.emp.id})!`, 'error');
             return;
           }
+          const isCrossWhOt = Boolean(dupAtt);
           state.attendance[state.selectedDate][empId] = {
             ...prev,
             present: true,
-            workHours: prev.checkOutTime ? (prev.workHours > 0 ? prev.workHours : 8) : 0,
+            workHours: isCrossWhOt ? 0 : (prev.checkOutTime ? (prev.workHours > 0 ? prev.workHours : 8) : 0),
             overtimeHours: prev.overtimeHours || 0
           };
+          if (isCrossWhOt) {
+            showToast(`${empObj.name} sudah hadir normal di ${dupAtt.emp.location || 'Gudang II'} — dicatat sebagai Lembur Saja di ${empObj.location || 'Gudang II'}.`);
+          }
         } else {
           state.attendance[state.selectedDate][empId] = {
             present: false,
@@ -3500,10 +3540,17 @@
             return;
           }
           const empInObj = state.employees.find((x) => x.id === empId);
-          const dupIn = findPresentDuplicateOnDate(empInObj, state.selectedDate);
+          const dupIn = findPresentDuplicateOnDate(empInObj, state.selectedDate, (parseTimeToMins(rawVal) || 0) >= 17 * 60);
           if (dupIn) {
             checkInInput.value = '';
             showToast(`Ditolak: ${empInObj.name} sudah hadir hari ini di ${dupIn.emp.location || 'Gudang II'} (${dupIn.emp.empCode || dupIn.emp.id})!`, 'error');
+            renderAttendance();
+            return;
+          }
+          const timeConflictIn = findOtherWarehouseTimeConflict(empInObj, state.selectedDate, rawVal);
+          if (timeConflictIn) {
+            checkInInput.value = prev.checkInTime || '';
+            showToast(`Ditolak: ${empInObj.name} baru pulang jam ${timeConflictIn.rec.checkOutTime} di ${timeConflictIn.emp.location || 'Gudang II'}. Jam masuk di ${empInObj.location || 'Gudang II'} minimal ${timeConflictIn.rec.checkOutTime}!`, 'error');
             renderAttendance();
             return;
           }
@@ -3558,7 +3605,7 @@
             return;
           }
           const empOutObj = state.employees.find((x) => x.id === empId);
-          const dupOut = findPresentDuplicateOnDate(empOutObj, state.selectedDate);
+          const dupOut = findPresentDuplicateOnDate(empOutObj, state.selectedDate, (prev.workHours === 0 && Boolean(prev.overtimeHours > 0 || (parseTimeToMins(prev.checkInTime || '') || 0) >= 17 * 60)));
           if (dupOut) {
             checkOutInput.value = '';
             showToast(`Ditolak: ${empOutObj.name} sudah hadir hari ini di ${dupOut.emp.location || 'Gudang II'} (${dupOut.emp.empCode || dupOut.emp.id})!`, 'error');
@@ -3591,6 +3638,15 @@
             state.attendance[state.selectedDate] = {};
           }
           const prev = state.attendance[state.selectedDate][empId] || { present: true, workHours: 8, overtimeHours: 0 };
+          const empWhObj = state.employees.find((x) => x.id === empId);
+          if (hrs > 0) {
+            const dupWh = findPresentDuplicateOnDate(empWhObj, state.selectedDate, false);
+            if (dupWh) {
+              showToast(`Ditolak: ${empWhObj.name} sudah ada jam kerja normal di ${dupWh.emp.location || 'Gudang II'}. Di ${empWhObj.location || 'Gudang II'} hanya boleh Lembur Saja (Total Jam = 0).`, 'error');
+              renderAttendance();
+              return;
+            }
+          }
           state.attendance[state.selectedDate][empId] = {
             ...prev,
             present: hrs > 0 || (Number(prev.overtimeHours) || 0) > 0,
@@ -3778,7 +3834,7 @@
 
         if (!name || !role) return;
 
-        const dupEmp = findDuplicateEmployeeByName(name, id);
+        const dupEmp = findDuplicateEmployeeByName(name, id, location);
         if (dupEmp) {
           showToast(`Nama "${name}" sudah terdaftar di ${dupEmp.location || 'Gudang II'} (${dupEmp.empCode || dupEmp.id})!`, 'error');
           document.getElementById('emp-name').focus();
@@ -4354,7 +4410,8 @@
         }
 
         // Mode Absen Jam Masuk
-        const dupQr = findPresentDuplicateOnDate(emp, state.selectedDate);
+        const qrOtOnly = qrScanMode === 'in' ? (parseTimeToMins(rawTime) || 0) >= 17 * 60 : ((state.attendance[state.selectedDate]?.[emp.id]?.workHours === 0));
+        const dupQr = findPresentDuplicateOnDate(emp, state.selectedDate, qrOtOnly);
         if (dupQr) {
           playScanBeep(true);
           showQrStatus(
@@ -4363,6 +4420,18 @@
           );
           showToast(`${emp.name} sudah hadir di ${dupQr.emp.location || 'Gudang II'}`, 'error');
           return;
+        }
+        if (qrScanMode === 'in') {
+          const qrTimeConflict = findOtherWarehouseTimeConflict(emp, state.selectedDate, rawTime);
+          if (qrTimeConflict) {
+            playScanBeep(true);
+            showQrStatus(
+              `Ditolak: ${emp.name} pulang jam ${qrTimeConflict.rec.checkOutTime} di ${qrTimeConflict.emp.location || 'Gudang II'}. Jam masuk di ${emp.location || 'Gudang II'} minimal ${qrTimeConflict.rec.checkOutTime}!`,
+              false
+            );
+            showToast(`Ditolak: jam masuk minimal ${qrTimeConflict.rec.checkOutTime} (pulang dari ${qrTimeConflict.emp.location || 'Gudang II'}).`, 'error');
+            return;
+          }
         }
         if (prev.present && prev.checkInTime) {
           showQrStatus(
@@ -5431,10 +5500,18 @@
             appliedCount += 1;
             return;
           }
-          const dupBulk = findPresentDuplicateOnDate(empObj, state.selectedDate);
+          const bulkOtOnly = Boolean(rawIn && (parseTimeToMins(rawIn) || 0) >= 17 * 60);
+          const dupBulk = findPresentDuplicateOnDate(empObj, state.selectedDate, bulkOtOnly);
           if (dupBulk) {
             skippedDups.push(`${empObj.name} (${dupBulk.emp.location || 'Gudang II'})`);
             return;
+          }
+          if (rawIn) {
+            const bulkTimeConflict = findOtherWarehouseTimeConflict(empObj, state.selectedDate, rawIn);
+            if (bulkTimeConflict) {
+              skippedDups.push(`${empObj.name} (min ${bulkTimeConflict.rec.checkOutTime} dari ${bulkTimeConflict.emp.location || 'Gudang II'})`);
+              return;
+            }
           }
 
           let nextRec = {
