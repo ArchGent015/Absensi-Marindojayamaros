@@ -41,13 +41,43 @@
       padding-left: max(0.375rem, env(safe-area-inset-left));
       padding-right: max(0.375rem, env(safe-area-inset-right));
     }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
     @media (max-width: 1023px) {
       #main-workspace {
-        padding-top: calc(4rem + env(safe-area-inset-top));
-        padding-bottom: calc(5.5rem + env(safe-area-inset-bottom));
+        padding-top: calc(4.15rem + env(safe-area-inset-top));
+        padding-bottom: calc(5.75rem + env(safe-area-inset-bottom));
       }
       input, select, textarea {
         font-size: 16px !important;
+      }
+      #printable-weekly-attendance table.att-report-table th,
+      #printable-weekly-attendance table.att-report-table td {
+        word-break: normal;
+      }
+      #attendance-mobile-list input[type="text"],
+      #attendance-mobile-list input[type="number"] {
+        padding-left: 0.35rem;
+        padding-right: 0.35rem;
+      }
+      .overflow-x-auto {
+        -webkit-overflow-scrolling: touch;
+      }
+      [id$="-modal"] > div {
+        overscroll-behavior-y: contain;
+        -webkit-overflow-scrolling: touch;
+        max-height: 92dvh;
+      }
+      [id$="-modal"] {
+        padding-top: max(0.625rem, env(safe-area-inset-top));
+        padding-bottom: max(0.625rem, env(safe-area-inset-bottom));
+        padding-left: max(0.625rem, env(safe-area-inset-left));
+        padding-right: max(0.625rem, env(safe-area-inset-right));
       }
     }
     button, input, select, textarea {
@@ -597,7 +627,7 @@
         <!-- TAB 0: DASHBOARD -->
         <section id="tab-dashboard" class="tab-panel space-y-5">
           <!-- Welcome Banner -->
-          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0a182b] via-[#0f2542] to-[#0369a1] text-white p-5 sm:p-6 shadow-lg">
+          <div class="relative overflow-hidden rounded-2xl bg-gradient-to-r from-[#0a182b] via-[#0f2542] to-[#0369a1] text-white p-4 sm:p-6 shadow-lg">
             <div class="relative z-10 flex flex-col md:flex-row md:items-center justify-between gap-4">
               <div class="space-y-1">
                 <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium text-sky-100">
@@ -643,7 +673,7 @@
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-500">Upah Hari Ini</span>
                 <span class="w-7 h-7 rounded-lg bg-sky-50 text-sky-600 flex items-center justify-center shrink-0"><i data-lucide="banknote" class="w-4 h-4"></i></span>
               </div>
-              <div class="mt-2 text-lg sm:text-2xl font-extrabold text-slate-900 truncate" id="dash-kpi-today-pay">Rp 0</div>
+              <div class="mt-2 text-[15px] sm:text-2xl font-extrabold text-slate-900 leading-tight break-words" id="dash-kpi-today-pay">Rp 0</div>
               <div class="mt-0.5 text-[11px] text-slate-500 truncate" id="dash-kpi-today-hours">0 jam kerja hari ini</div>
             </div>
 
@@ -661,7 +691,7 @@
                 <span class="text-[11px] sm:text-xs font-semibold text-slate-500">Estimasi Gaji Minggu</span>
                 <span class="w-7 h-7 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0"><i data-lucide="wallet" class="w-4 h-4"></i></span>
               </div>
-              <div class="mt-2 text-lg sm:text-2xl font-extrabold text-emerald-700 truncate" id="dash-kpi-week-pay">Rp 0</div>
+              <div class="mt-2 text-[15px] sm:text-2xl font-extrabold text-emerald-700 leading-tight break-words" id="dash-kpi-week-pay">Rp 0</div>
               <div class="mt-0.5 text-[11px] text-slate-500 truncate" id="dash-kpi-payday">Gajian: -</div>
             </div>
           </div>
@@ -675,7 +705,7 @@
                   <h3 class="text-sm sm:text-base font-bold text-slate-900">Kehadiran Minggu Ini</h3>
                   <p class="text-[11px] text-slate-500">Klik hari untuk langsung membuka atau mengedit absensi.</p>
                 </div>
-                <button type="button" id="btn-dash-open-att-link" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 shrink-0">Buka Absensi &rarr;</button>
+                <button type="button" id="btn-dash-open-att-link" class="text-xs font-semibold text-emerald-700 hover:text-emerald-800 shrink-0 whitespace-nowrap">Buka Absensi &rarr;</button>
               </div>
               <div id="dash-week-bars" class="space-y-2.5"></div>
             </div>
@@ -753,18 +783,22 @@
                 <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
                 <input type="text" id="att-search-input" placeholder="Cari nama karyawan..." class="w-full pl-8 pr-3 py-1.5 rounded-xl border border-slate-200 bg-white text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
               </div>
-              <div class="flex items-center gap-1.5 overflow-x-auto" id="att-filter-group">
-                <button type="button" data-att-filter="all" class="att-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white shrink-0">Semua</button>
-                <button type="button" data-att-filter="present" class="att-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Hadir</button>
-                <button type="button" data-att-filter="absent" class="att-filter-btn px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Belum / Tidak</button>
-                <button type="button" id="btn-open-bulk-att" class="ml-auto sm:ml-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 inline-flex items-center gap-1 shadow-sm transition-colors">
-                  <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
-                  <span>Input Seragam</span>
-                </button>
-                <button type="button" id="btn-open-carry-ot-att" title="Hutang / Kurang Lembur Minggu Lalu" class="px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0 inline-flex items-center gap-1 shadow-sm transition-colors">
-                  <i data-lucide="clock-arrow-up" class="w-3.5 h-3.5"></i>
-                  <span>Kurang Lembur</span>
-                </button>
+              <div class="flex flex-col sm:flex-row sm:items-center gap-2 sm:gap-1.5" id="att-filter-group">
+                <div class="flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+                  <button type="button" data-att-filter="all" class="att-filter-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-slate-900 text-white shrink-0">Semua</button>
+                  <button type="button" data-att-filter="present" class="att-filter-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Hadir</button>
+                  <button type="button" data-att-filter="absent" class="att-filter-btn px-2.5 py-1.5 sm:py-1 rounded-lg text-[11px] font-semibold bg-white border border-slate-200 text-slate-600 shrink-0">Belum / Tidak</button>
+                </div>
+                <div class="grid grid-cols-2 sm:flex items-center gap-1.5 sm:ml-1">
+                  <button type="button" id="btn-open-bulk-att" class="px-2.5 py-2 sm:py-1 rounded-lg text-[11px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shrink-0 inline-flex items-center justify-center gap-1 shadow-sm transition-colors">
+                    <i data-lucide="list-checks" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Input Seragam</span>
+                  </button>
+                  <button type="button" id="btn-open-carry-ot-att" title="Hutang / Kurang Lembur Minggu Lalu" class="px-2.5 py-2 sm:py-1 rounded-lg text-[11px] font-semibold bg-amber-600 hover:bg-amber-700 text-white shrink-0 inline-flex items-center justify-center gap-1 shadow-sm transition-colors">
+                    <i data-lucide="clock-arrow-up" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span class="truncate">Kurang Lembur</span>
+                  </button>
+                </div>
               </div>
             </div>
 
@@ -837,15 +871,17 @@
               </div>
             </div>
             <div class="grid grid-cols-3 sm:flex sm:flex-wrap items-center gap-1.5 sm:gap-2">
-              <button type="button" id="btn-prev-week" class="h-9 px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] sm:text-xs font-medium text-slate-700 inline-flex items-center justify-center gap-1 shadow-sm">
+              <button type="button" id="btn-prev-week" class="h-9 px-2 sm:px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] sm:text-xs font-medium text-slate-700 inline-flex items-center justify-center gap-1 shadow-sm">
                 <i data-lucide="chevron-left" class="w-3.5 h-3.5 shrink-0"></i>
-                <span class="truncate">Minggu Lalu</span>
+                <span class="sm:hidden">Lalu</span>
+                <span class="hidden sm:inline truncate">Minggu Lalu</span>
               </button>
-              <button type="button" id="btn-current-week" class="h-9 px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] sm:text-xs font-medium text-slate-800 shadow-sm text-center truncate">
+              <button type="button" id="btn-current-week" class="h-9 px-2 sm:px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] sm:text-xs font-medium text-slate-800 shadow-sm text-center truncate">
                 Minggu Ini
               </button>
-              <button type="button" id="btn-next-week" class="h-9 px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] sm:text-xs font-medium text-slate-700 inline-flex items-center justify-center gap-1 shadow-sm">
-                <span class="truncate">Minggu Depan</span>
+              <button type="button" id="btn-next-week" class="h-9 px-2 sm:px-2.5 rounded-xl bg-white border border-slate-200 hover:bg-slate-50 text-[11px] sm:text-xs font-medium text-slate-700 inline-flex items-center justify-center gap-1 shadow-sm">
+                <span class="sm:hidden">Depan</span>
+                <span class="hidden sm:inline truncate">Minggu Depan</span>
                 <i data-lucide="chevron-right" class="w-3.5 h-3.5 shrink-0"></i>
               </button>
               <button type="button" id="btn-export-csv" title="Export CSV" aria-label="Export CSV" class="hidden sm:inline-flex items-center justify-center gap-1.5 h-9 sm:w-[132px] px-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold shadow-sm transition-colors">
@@ -878,7 +914,7 @@
             </div>
             <div class="bg-emerald-600 rounded-2xl p-3 sm:p-4 shadow-sm text-white">
               <div class="text-[11px] sm:text-xs font-medium text-emerald-100">Total Gaji</div>
-              <div class="mt-1 text-base sm:text-2xl font-bold truncate" id="kpi-total-payroll">Rp 0</div>
+              <div class="mt-1 text-[15px] sm:text-2xl font-bold leading-tight break-words" id="kpi-total-payroll">Rp 0</div>
               <div class="mt-0.5 text-[10px] sm:text-xs text-emerald-100 truncate" id="kpi-active-employees">0 karyawan</div>
             </div>
           </div>
@@ -1291,7 +1327,12 @@
         <div>
           <label for="emp-rate" class="block text-xs font-semibold text-slate-700 mb-1">Gaji Harian Normal (Rp)</label>
           <input type="number" id="emp-rate" required min="1000" step="1000" placeholder="150000" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-          <p class="mt-1 text-xs text-slate-500" id="emp-rate-preview">Per jam / Lembur: Rp 0 &bull; Hari Minggu: Rp 0</p>
+          <p class="mt-1 text-xs text-slate-500" id="emp-rate-preview">Per jam: Rp 0 &bull; Lembur: Rp 0/jam &bull; Hari Minggu: Rp 0</p>
+        </div>
+        <div>
+          <label for="emp-overtime-rate" class="block text-xs font-semibold text-slate-700 mb-1">Rate Gaji Lembur / Jam (Rp) <span class="font-normal text-slate-400">opsional</span></label>
+          <input type="number" id="emp-overtime-rate" min="0" step="500" placeholder="Ikuti default (Gaji Harian ÷ 8)" class="w-full px-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+          <p class="mt-1 text-[11px] text-slate-500">Kosongkan untuk mengikuti default (Gaji Harian &divide; 8).</p>
         </div>
         <div>
           <label for="emp-sunday-bonus" class="block text-xs font-semibold text-slate-700 mb-1">Bonus Hari Minggu (%) <span class="font-normal text-slate-400">opsional</span></label>
@@ -1402,24 +1443,29 @@
   </div>
 
   <!-- Modal: Preview & Print Weekly Attendance -->
-  <div id="weekly-att-print-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-2.5 sm:p-4">
-    <div id="weekly-att-print-card" class="bg-white rounded-2xl shadow-xl w-[min(96vw,80rem)] max-h-[90dvh] overflow-y-auto p-3.5 sm:p-8">
-      <div class="flex flex-wrap items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-200 no-print">
-        <div>
-          <h3 id="print-modal-title" class="text-base font-bold text-slate-900">Pratinjau Cetak Absensi Mingguan</h3>
-          <p id="print-modal-subtitle" class="text-xs text-slate-500">Rekap kehadiran seluruh karyawan dari Minggu hingga Sabtu pada periode terpilih.</p>
+  <div id="weekly-att-print-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-slate-900/50 p-2 sm:p-4">
+    <div id="weekly-att-print-card" class="bg-white rounded-2xl shadow-xl w-[min(98vw,80rem)] max-h-[92dvh] overflow-y-auto flex flex-col">
+      <div class="sticky top-0 z-10 bg-white/95 backdrop-blur px-3.5 pt-3.5 pb-3 sm:px-8 sm:pt-6 sm:pb-4 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 sm:gap-3 rounded-t-2xl no-print">
+        <div class="flex items-start justify-between gap-2 min-w-0">
+          <div class="min-w-0">
+            <h3 id="print-modal-title" class="text-sm sm:text-base font-bold text-slate-900 leading-snug">Pratinjau Cetak Absensi Mingguan</h3>
+            <p id="print-modal-subtitle" class="text-[11px] sm:text-xs text-slate-500 mt-0.5 leading-snug">Rekap kehadiran seluruh karyawan dari Minggu hingga Sabtu pada periode terpilih.</p>
+          </div>
+          <button type="button" id="btn-close-weekly-att-modal" aria-label="Tutup" class="sm:hidden p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 shrink-0">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
         </div>
-        <div class="flex items-center gap-2">
-          <button type="button" id="btn-confirm-print-att" class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors">
-            <i data-lucide="printer" class="w-4 h-4"></i>
+        <div class="flex items-center gap-2 shrink-0">
+          <button type="button" id="btn-confirm-print-att" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-semibold transition-colors">
+            <i data-lucide="printer" class="w-4 h-4 shrink-0"></i>
             <span>Cetak / Simpan PDF</span>
           </button>
-          <button type="button" id="btn-close-weekly-att-modal" class="p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100">
+          <button type="button" id="btn-close-weekly-att-modal-desktop" onclick="document.getElementById('btn-close-weekly-att-modal').click()" aria-label="Tutup" class="hidden sm:inline-flex p-2 rounded-xl border border-slate-200 text-slate-500 hover:text-slate-800 hover:bg-slate-100 shrink-0">
             <i data-lucide="x" class="w-4 h-4"></i>
           </button>
         </div>
       </div>
-      <div id="printable-weekly-attendance"></div>
+      <div id="printable-weekly-attendance" class="p-3 sm:px-8 sm:py-6"></div>
     </div>
   </div>
 
@@ -2223,8 +2269,17 @@
         );
       }
 
+      function getEmployeeOvertimeRate(emp) {
+        if (!emp) return 0;
+        const custom = Number(emp.overtimeRate);
+        if (emp.overtimeRate !== undefined && emp.overtimeRate !== null && emp.overtimeRate !== '' && Number.isFinite(custom) && custom > 0) {
+          return custom;
+        }
+        return (Number(emp.dailyRate) || 0) / 8;
+      }
+
       function calculateDayPay(emp, dateStr, record) {
-        const hourlyRate = emp.dailyRate / 8;
+        const overtimeRate = getEmployeeOvertimeRate(emp);
         const isSunday = parseDateStr(dateStr).getDay() === 0;
 
         if (!record || !record.present) {
@@ -2237,7 +2292,7 @@
             sundayBonusPct: 0,
             sundayBonus: 0,
             overtimeHours: 0,
-            overtimeRate: hourlyRate,
+            overtimeRate,
             overtimePay: 0,
             totalPay: 0
           };
@@ -2252,7 +2307,7 @@
         const sundayBonusPct = (record.sundayBonusPct !== undefined && record.sundayBonusPct !== null && record.sundayBonusPct !== '') ? Math.max(0, Number(record.sundayBonusPct) || 0) : Math.max(0, empSunPct || 0);
         const sundayBonus = isSunday ? basePay * (sundayBonusPct / 100) : 0;
         const overtimeHours = Math.max(0, Number(record.overtimeHours) || 0);
-        const overtimePay = overtimeHours * hourlyRate;
+        const overtimePay = overtimeHours * overtimeRate;
         const totalPay = basePay + sundayBonus + overtimePay;
 
         return {
@@ -2264,7 +2319,7 @@
           sundayBonusPct,
           sundayBonus,
           overtimeHours,
-          overtimeRate: hourlyRate,
+          overtimeRate,
           overtimePay,
           totalPay
         };
@@ -2308,8 +2363,8 @@
         const adj = (state.weeklyAdjustments && state.weeklyAdjustments[saturdayStr] && state.weeklyAdjustments[saturdayStr][emp.id]) || null;
         const carryOverOtHours = adj ? Math.max(0, Number(adj.carryOverOtHours) || 0) : 0;
         const carryOverOtNote = adj ? String(adj.note || '') : '';
-        const hourlyRate = emp.dailyRate / 8;
-        const carryOverOtPay = carryOverOtHours * hourlyRate;
+        const overtimeRate = getEmployeeOvertimeRate(emp);
+        const carryOverOtPay = carryOverOtHours * overtimeRate;
         const totalPay = normalPay + sundayPay + totalOvertimePay + carryOverOtPay;
         return {
           emp,
@@ -2569,7 +2624,7 @@
               </td>
               <td class="py-3.5 px-3 text-slate-700 whitespace-nowrap">
                 <div class="font-medium">${formatRupiah(emp.dailyRate)}</div>
-                <div class="text-[11px] text-slate-400">Per jam: ${formatRupiah(emp.dailyRate / 8)}</div>
+                <div class="text-[11px] text-slate-400">Per jam: ${formatRupiah(emp.dailyRate / 8)}${getEmployeeOvertimeRate(emp) !== emp.dailyRate / 8 ? ` &bull; <span class="text-indigo-600 font-medium">Lmb: ${formatRupiah(getEmployeeOvertimeRate(emp))}</span>` : ''}</div>
               </td>
               <td class="py-3.5 px-3">
                 <div class="inline-flex flex-col items-center gap-1.5">
@@ -2654,37 +2709,46 @@
 
             return `
               <div class="p-3 ${rec.present ? 'bg-white' : 'bg-slate-50/50'}">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="min-w-0">
-                    <div class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(emp.name)}</div>
-                    <div class="text-[10px] text-slate-500">${formatRupiah(emp.dailyRate)}/hr</div>
-                  </div>
-                  <div class="inline-flex items-center gap-1.5 shrink-0">
-                    ${calc.isSunday && rec.present ? `<label class="inline-flex items-center gap-0.5 px-1.5 py-1 rounded-lg border border-amber-300 bg-amber-50 text-[11px] font-bold text-amber-900 shrink-0" title="Bonus hari Minggu (%)"><span>+</span><input type="number" min="0" max="300" step="1" data-action="set-sunday-bonus" data-emp="${emp.id}" value="${calc.sundayBonusPct}" class="w-10 bg-transparent text-center text-[11px] font-bold text-amber-900 focus:outline-none" /><span>%</span></label>` : ''}
-                    <div class="inline-flex rounded-lg border border-slate-200 p-0.5 bg-slate-100 shrink-0">
-                      <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="true"
-                        class="px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${rec.present ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600'}">
-                        Hadir
-                      </button>
-                      <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="false"
-                        class="px-2 py-1 rounded-md text-[11px] font-semibold transition-colors ${!rec.present ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600'}">
-                        Tidak
-                      </button>
+                <div class="flex items-start justify-between gap-2">
+                  <div class="min-w-0 flex-1">
+                    <div class="flex items-center gap-1.5 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold shrink-0">${escapeHtml(emp.empCode || emp.id)}</span>
+                      <div class="font-semibold text-[13px] text-slate-900 truncate">${escapeHtml(emp.name)}</div>
                     </div>
+                    <div class="text-[11px] text-slate-500 mt-0.5">${formatRupiah(emp.dailyRate)}/hr${getEmployeeOvertimeRate(emp) !== emp.dailyRate / 8 ? ` &bull; <span class="text-indigo-600 font-medium">Lmb: ${formatRupiah(getEmployeeOvertimeRate(emp))}/j</span>` : ''}</div>
+                  </div>
+                  <div class="inline-flex rounded-xl border border-slate-200 p-0.5 bg-slate-100 shrink-0">
+                    <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="true"
+                      class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${rec.present ? 'bg-emerald-600 text-white shadow-sm' : 'text-slate-600'}">
+                      Hadir
+                    </button>
+                    <button type="button" data-action="set-present" data-emp="${emp.id}" data-val="false"
+                      class="px-2.5 py-1.5 rounded-lg text-[11px] font-semibold transition-colors ${!rec.present ? 'bg-rose-600 text-white shadow-sm' : 'text-slate-600'}">
+                      Tidak
+                    </button>
                   </div>
                 </div>
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mt-2.5">
+                ${calc.isSunday && rec.present ? `
+                <div class="mt-2 flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200">
+                  <span class="text-[11px] font-semibold text-amber-900">Bonus Hari Minggu</span>
+                  <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border border-amber-300 bg-white text-xs font-bold text-amber-900 shrink-0">
+                    <span>+</span>
+                    <input type="number" min="0" max="300" step="1" data-action="set-sunday-bonus" data-emp="${emp.id}" value="${calc.sundayBonusPct}" class="w-12 bg-transparent text-center font-bold text-amber-900 focus:outline-none" />
+                    <span>%</span>
+                  </label>
+                </div>` : ''}
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2.5">
                   <div class="min-w-0 overflow-hidden">
                     <label class="block text-[10px] font-semibold text-slate-500 mb-0.5 truncate">Jam Masuk</label>
                     <input type="text" inputmode="numeric" maxlength="5" placeholder="00:00" data-action="set-checkin" data-emp="${emp.id}"
                       value="${rec.present && rec.checkInTime ? escapeHtml(rec.checkInTime) : ''}"
-                      class="block w-full min-w-0 box-border h-9 px-2 rounded-xl border text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 ${rec.present && rec.checkInTime ? (rec.isLate ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : 'border-slate-200 bg-white text-slate-600'}" />
+                      class="block w-full min-w-0 box-border h-10 px-2 rounded-xl border text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 ${rec.present && rec.checkInTime ? (rec.isLate ? 'border-rose-300 bg-rose-50 text-rose-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : 'border-slate-200 bg-white text-slate-600'}" />
                   </div>
                   <div class="min-w-0 overflow-hidden">
                     <label class="block text-[10px] font-semibold text-slate-500 mb-0.5 truncate">Jam Pulang</label>
                     <input type="text" inputmode="numeric" maxlength="5" placeholder="00:00" data-action="set-checkout" data-emp="${emp.id}"
                       value="${rec.present && rec.checkOutTime ? escapeHtml(rec.checkOutTime) : ''}"
-                      class="block w-full min-w-0 box-border h-9 px-2 rounded-xl border text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 ${rec.present && rec.checkOutTime ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 bg-white text-slate-600'}" />
+                      class="block w-full min-w-0 box-border h-10 px-2 rounded-xl border text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 ${rec.present && rec.checkOutTime ? 'border-indigo-300 bg-indigo-50 text-indigo-800' : 'border-slate-200 bg-white text-slate-600'}" />
                   </div>
                   <div class="min-w-0 overflow-hidden">
                     <label class="block text-[10px] font-semibold text-slate-500 mb-0.5 truncate">Total Jam</label>
@@ -2692,7 +2756,7 @@
                       data-action="set-workhours" data-emp="${emp.id}"
                       value="${calc.present && calc.workHours > 0 ? calc.workHours : ''}"
                       ${!calc.present ? 'disabled' : ''}
-                      class="block w-full min-w-0 box-border h-9 px-2 rounded-xl border ${calc.present && calc.workHours > 0 ? (calc.isPartial ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : (calc.present ? 'border-slate-300 bg-white text-slate-600' : 'border-slate-200 bg-slate-100 text-slate-400')} text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" />
+                      class="block w-full min-w-0 box-border h-10 px-2 rounded-xl border ${calc.present && calc.workHours > 0 ? (calc.isPartial ? 'border-amber-400 bg-amber-50 text-amber-800' : 'border-emerald-300 bg-emerald-50 text-emerald-800') : (calc.present ? 'border-slate-300 bg-white text-slate-600' : 'border-slate-200 bg-slate-100 text-slate-400')} text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" />
                   </div>
                   <div class="min-w-0 overflow-hidden">
                     <label class="block text-[10px] font-semibold text-slate-500 mb-0.5 truncate">Lembur</label>
@@ -2700,7 +2764,7 @@
                       data-action="set-overtime" data-emp="${emp.id}"
                       value="${calc.present ? calc.overtimeHours : 0}"
                       ${!calc.present ? 'disabled' : ''}
-                      class="block w-full min-w-0 box-border h-9 px-2 rounded-xl border ${calc.present && calc.overtimeHours > 0 ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-600'} text-xs font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" />
+                      class="block w-full min-w-0 box-border h-10 px-2 rounded-xl border ${calc.present && calc.overtimeHours > 0 ? 'border-amber-300 bg-amber-50 text-amber-800' : 'border-slate-300 bg-white text-slate-600'} text-sm font-semibold text-center focus:outline-none focus:ring-2 focus:ring-emerald-500 disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400" />
                   </div>
                 </div>
                 <div class="mt-2 flex items-center justify-between gap-1.5 text-[10px]">
@@ -2782,23 +2846,32 @@
 
         if (mobilePayrollEl) {
           mobilePayrollEl.innerHTML = filteredSummaries.map((s) => `
-            <div class="p-3 flex items-center justify-between gap-2.5">
-              <div class="min-w-0 flex-1">
-                <div class="flex items-center justify-between gap-2">
-                  <div class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(s.emp.name)}</div>
-                  <div class="font-bold text-xs text-emerald-700 shrink-0">${formatRupiah(s.totalPay)}</div>
+            <div class="p-3 space-y-2">
+              <div class="flex items-start justify-between gap-2">
+                <div class="min-w-0 flex-1">
+                  <div class="font-semibold text-[13px] text-slate-900 truncate">${escapeHtml(s.emp.name)}</div>
+                  <div class="text-[11px] text-slate-500 truncate">${escapeHtml(s.emp.empCode || s.emp.id)} &bull; ${formatRupiah(s.emp.dailyRate)}/hr</div>
                 </div>
-                <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-slate-600">
-                  <span class="px-1.5 py-0.5 rounded bg-slate-100">Normal: ${s.normalDays}hr (${s.normalWorkHours}j)</span>
-                  ${s.sundayDays > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800">Minggu: ${s.sundayDays}hr</span>` : ''}
-                  ${s.totalOvertimeHours > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800">Lembur: ${s.totalOvertimeHours}j</span>` : ''}
-                  ${s.carryOverOtHours > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-semibold">Krg Lmb: +${s.carryOverOtHours}j</span>` : ''}
+                <div class="font-bold text-[13px] text-emerald-700 whitespace-nowrap shrink-0">${formatRupiah(s.totalPay)}</div>
+              </div>
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex flex-wrap items-center gap-1 text-[10px] text-slate-600 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 whitespace-nowrap">Normal: ${s.normalDays}hr (${s.normalWorkHours}j)</span>
+                  ${s.sundayDays > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 whitespace-nowrap">Minggu: ${s.sundayDays}hr</span>` : ''}
+                  ${s.totalOvertimeHours > 0 ? `<span class="px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-800 whitespace-nowrap">Lmb: ${Number(s.totalOvertimeHours.toFixed(2))}j</span>` : ''}
+                  ${s.carryOverOtHours > 0 ? `<span class="px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 font-semibold whitespace-nowrap">Krg: +${s.carryOverOtHours}j</span>` : ''}
+                </div>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button type="button" data-action="edit-carry-ot" data-emp="${s.emp.id}"
+                    class="px-2.5 py-1.5 rounded-lg border text-[11px] font-semibold transition-colors ${s.carryOverOtHours > 0 ? 'bg-amber-50 border-amber-200 text-amber-800' : 'bg-white border-slate-200 text-slate-600'}">
+                    Krg Lmb
+                  </button>
+                  <button type="button" data-action="view-slip" data-emp="${s.emp.id}"
+                    class="px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-emerald-700 text-white text-[11px] font-semibold">
+                    Slip
+                  </button>
                 </div>
               </div>
-              <button type="button" data-action="view-slip" data-emp="${s.emp.id}"
-                class="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-emerald-50 text-slate-700 text-[11px] font-semibold shrink-0">
-                Slip
-              </button>
             </div>
           `).join('');
         }
@@ -2866,6 +2939,7 @@
         const emp = state.employees.find((e) => e.id === state.selectedSlipEmpId);
         const summary = calculateEmployeeWeek(emp, sat);
         const hourlyRate = emp.dailyRate / 8;
+        const overtimeRate = getEmployeeOvertimeRate(emp);
 
         const rowsHtml = summary.days.map((d) => `
           <tr class="border-b border-slate-100 text-xs sm:text-sm ${d.isSunday ? 'bg-amber-50/50' : ''}">
@@ -2897,12 +2971,15 @@
             <div class="slip-info-right space-y-1 sm:text-right">
               <div class="text-xs text-slate-500">Periode Kerja (Minggu &ndash; Sabtu)</div>
               <div class="font-semibold text-slate-900">${formatShortDate(sun)} &ndash; ${formatShortDate(sat)}</div>
-              <div class="text-xs text-slate-600">Gaji Harian: <strong>${formatRupiah(emp.dailyRate)}</strong> &bull; Per Jam: <strong>${formatRupiah(hourlyRate)}/jam</strong></div>
+              <div class="text-xs text-slate-600">Gaji Harian: <strong>${formatRupiah(emp.dailyRate)}</strong> &bull; Per Jam: <strong>${formatRupiah(hourlyRate)}/jam</strong>${overtimeRate !== hourlyRate ? ` &bull; Lembur: <strong>${formatRupiah(overtimeRate)}/jam</strong>` : ''}</div>
             </div>
           </div>
 
           <div class="mt-5">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Rincian Absensi Harian (Minggu &ndash; Sabtu)</h3>
+            <div class="flex items-center justify-between gap-2 mb-2">
+              <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">Rincian Absensi Harian (Minggu &ndash; Sabtu)</h3>
+              <span class="sm:hidden text-[10px] text-slate-400 font-medium no-print">Geser &rarr;</span>
+            </div>
             <div class="overflow-x-auto border border-slate-200 rounded-xl">
               <table class="w-full table-fixed text-left border-collapse min-w-[540px] sm:min-w-0">
                 <thead>
@@ -2924,22 +3001,22 @@
           <div class="slip-summary-grid mt-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
             <div class="bg-slate-50 rounded-xl border border-slate-200 p-4 space-y-2 text-sm">
               <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500 mb-2">Ringkasan Pendapatan</h3>
-              <div class="flex justify-between text-slate-700">
-                <span>Kerja Normal (${summary.normalWorkHours} jam &times; ${formatRupiah(hourlyRate)})</span>
-                <span class="font-medium">${formatRupiah(summary.normalPay)}</span>
+              <div class="flex items-start justify-between gap-2 text-slate-700">
+                <span class="min-w-0">Kerja Normal (${summary.normalWorkHours} jam &times; ${formatRupiah(hourlyRate)})</span>
+                <span class="font-medium whitespace-nowrap shrink-0">${formatRupiah(summary.normalPay)}</span>
               </div>
-              <div class="flex justify-between text-slate-700">
-                <span>Masuk Hari Minggu (${summary.sundayWorkHours} jam${(() => { const sd = summary.days.find((x) => x.isSunday && x.present); return sd ? ` &times; ${100 + sd.sundayBonusPct}%` : ''; })()})</span>
-                <span class="font-medium">${formatRupiah(summary.sundayPay)}</span>
+              <div class="flex items-start justify-between gap-2 text-slate-700">
+                <span class="min-w-0">Masuk Hari Minggu (${summary.sundayWorkHours} jam${(() => { const sd = summary.days.find((x) => x.isSunday && x.present); return sd ? ` &times; ${100 + sd.sundayBonusPct}%` : ''; })()})</span>
+                <span class="font-medium whitespace-nowrap shrink-0">${formatRupiah(summary.sundayPay)}</span>
               </div>
-              <div class="flex justify-between text-slate-700">
-                <span>Upah Lembur (${summary.totalOvertimeHours} jam &times; ${formatRupiah(hourlyRate)})</span>
-                <span class="font-medium">${formatRupiah(summary.totalOvertimePay)}</span>
+              <div class="flex items-start justify-between gap-2 text-slate-700">
+                <span class="min-w-0">Upah Lembur (${summary.totalOvertimeHours} jam &times; ${formatRupiah(overtimeRate)})</span>
+                <span class="font-medium whitespace-nowrap shrink-0">${formatRupiah(summary.totalOvertimePay)}</span>
               </div>
               ${summary.carryOverOtHours > 0 ? `
               <div class="flex items-start justify-between gap-3 text-amber-800 bg-amber-50 px-2.5 py-1.5 -mx-2 rounded-lg border border-amber-200/70">
                 <div class="min-w-0">
-                  <div>Piutang Lembur (+${summary.carryOverOtHours} jam &times; ${formatRupiah(hourlyRate)})</div>
+                  <div>Piutang Lembur (+${summary.carryOverOtHours} jam &times; ${formatRupiah(overtimeRate)})</div>
                   ${summary.carryOverOtNote ? `<div class="text-[11px] text-amber-700/90 leading-snug mt-0.5">${escapeHtml(summary.carryOverOtNote)}</div>` : ''}
                 </div>
                 <span class="font-semibold whitespace-nowrap shrink-0">${formatRupiah(summary.carryOverOtPay)}</span>
@@ -2952,7 +3029,7 @@
 
             <div class="flex justify-end pt-2 text-center text-xs text-slate-600">
               <div class="w-48">
-                <div class="mb-24">Penerima,</div>
+                <div class="mb-14 sm:mb-24">Penerima,</div>
                 <div class="pt-1 font-semibold text-slate-800">${escapeHtml(emp.name)}</div>
               </div>
             </div>
@@ -2978,18 +3055,19 @@
 
         if (mobileEmpEl) {
           mobileEmpEl.innerHTML = filteredEmps.map((emp) => `
-            <div class="p-3 flex items-center justify-between gap-2">
-              <div class="min-w-0">
-                <div class="flex items-center gap-1.5">
-                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-900 text-xs font-semibold shrink-0">${escapeHtml(emp.empCode || emp.id)}</span>
+            <div class="p-3 flex items-start justify-between gap-2.5">
+              <div class="min-w-0 flex-1 space-y-1">
+                <div class="font-semibold text-[13px] text-slate-900 leading-snug break-words">${escapeHtml(emp.name)}</div>
+                <div class="flex flex-wrap items-center gap-1.5">
+                  <span class="px-1.5 py-0.5 rounded bg-slate-100 text-slate-800 text-[10px] font-bold shrink-0">${escapeHtml(emp.empCode || emp.id)}</span>
                   <span class="px-1.5 py-0.5 rounded text-[10px] font-bold shrink-0 ${(emp.location || 'Gudang II') === 'Gudang I' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(emp.location || 'Gudang II')}</span>
-                  <span class="font-semibold text-xs text-slate-900 truncate">${escapeHtml(emp.name)}</span>
+                  <span class="text-[11px] text-slate-500">${escapeHtml(emp.role)}</span>
                 </div>
-                <div class="text-[10px] text-slate-500 mt-0.5">${escapeHtml(emp.role)} &bull; <strong class="text-slate-700">${formatRupiah(emp.dailyRate)}</strong>/hr</div>
+                <div class="text-[11px] text-slate-600"><strong class="text-slate-800">${formatRupiah(emp.dailyRate)}</strong>/hr${getEmployeeOvertimeRate(emp) !== emp.dailyRate / 8 ? ` &bull; <span class="text-indigo-600 font-semibold">Lmb: ${formatRupiah(getEmployeeOvertimeRate(emp))}/j</span>` : ''}</div>
               </div>
-              <div class="flex items-center gap-1 shrink-0">
-                <button type="button" data-action="edit-emp" data-emp="${emp.id}" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-slate-100 text-slate-700">Edit</button>
-                <button type="button" data-action="delete-emp" data-emp="${emp.id}" class="px-2 py-1 rounded-lg text-[11px] font-medium bg-rose-50 text-rose-600">Hapus</button>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-1.5 shrink-0">
+                <button type="button" data-action="edit-emp" data-emp="${emp.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 text-center">Edit</button>
+                <button type="button" data-action="delete-emp" data-emp="${emp.id}" class="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-rose-50 hover:bg-rose-100 text-rose-600 text-center">Hapus</button>
               </div>
             </div>
           `).join('');
@@ -3001,7 +3079,10 @@
             <td class="py-3.5 px-4 font-semibold text-slate-900">${escapeHtml(emp.name)} <span class="ml-1.5 px-1.5 py-0.5 rounded text-[10px] font-bold ${(emp.location || 'Gudang II') === 'Gudang I' ? 'bg-sky-100 text-sky-800' : 'bg-emerald-100 text-emerald-800'}">${escapeHtml(emp.location || 'Gudang II')}</span></td>
             <td class="py-3.5 px-4 text-slate-600">${escapeHtml(emp.role)}</td>
             <td class="py-3.5 px-4 font-medium text-slate-900 whitespace-nowrap">${formatRupiah(emp.dailyRate)}</td>
-            <td class="py-3.5 px-4 text-emerald-700 whitespace-nowrap">${formatRupiah(emp.dailyRate / 8)} / jam</td>
+            <td class="py-3.5 px-4 text-emerald-700 whitespace-nowrap">
+              <div>${formatRupiah(emp.dailyRate / 8)} / jam</div>
+              ${getEmployeeOvertimeRate(emp) !== emp.dailyRate / 8 ? `<div class="text-[11px] text-indigo-600 font-medium">Lembur: ${formatRupiah(getEmployeeOvertimeRate(emp))} / jam</div>` : ''}
+            </td>
             <td class="py-3.5 px-4 text-amber-700 whitespace-nowrap">${formatRupiah(emp.dailyRate * 1.5)} / hari</td>
             <td class="py-3.5 px-4 text-right whitespace-nowrap">
               <button type="button" data-action="edit-emp" data-emp="${emp.id}" class="px-2.5 py-1 rounded-lg text-xs font-medium text-slate-700 hover:bg-slate-100 mr-1">Edit</button>
@@ -3140,6 +3221,7 @@
         document.getElementById('emp-name').value = emp ? emp.name : '';
         document.getElementById('emp-role').value = emp ? emp.role : '';
         document.getElementById('emp-rate').value = emp ? emp.dailyRate : 150000;
+        document.getElementById('emp-overtime-rate').value = (emp && emp.overtimeRate !== undefined && emp.overtimeRate !== null && emp.overtimeRate !== '' && Number(emp.overtimeRate) > 0) ? Number(emp.overtimeRate) : '';
         document.getElementById('emp-sunday-bonus').value = (emp && emp.sundayBonusPct !== undefined && emp.sundayBonusPct !== null && emp.sundayBonusPct !== '') ? emp.sundayBonusPct : '';
         updateRatePreview();
         const modal = document.getElementById('employee-modal');
@@ -3155,11 +3237,14 @@
 
       function updateRatePreview() {
         const rate = Number(document.getElementById('emp-rate').value) || 0;
+        const rawOtRate = document.getElementById('emp-overtime-rate')?.value;
+        const customOt = (rawOtRate !== undefined && rawOtRate !== '' && Number(rawOtRate) > 0) ? Number(rawOtRate) : null;
+        const effOtRate = customOt !== null ? customOt : rate / 8;
         const rawPct = document.getElementById('emp-sunday-bonus')?.value;
         const defaultPct = (state.company && state.company.defaultSundayBonusPct !== undefined && state.company.defaultSundayBonusPct !== '') ? Number(state.company.defaultSundayBonusPct) : 50;
         const pct = (rawPct !== undefined && rawPct !== '') ? Math.max(0, Number(rawPct) || 0) : defaultPct;
         document.getElementById('emp-rate-preview').textContent =
-          `Per jam / Lembur: ${formatRupiah(rate / 8)} • Hari Minggu (+${pct}%): ${formatRupiah(rate * (1 + pct / 100))}`;
+          `Per jam: ${formatRupiah(rate / 8)} • Lembur: ${formatRupiah(effOtRate)}/jam${customOt !== null ? ' (custom)' : ''} • Hari Minggu (+${pct}%): ${formatRupiah(rate * (1 + pct / 100))}`;
       }
 
       function openSettingsModal() {
@@ -3283,8 +3368,12 @@
         document.getElementById('printable-weekly-attendance').innerHTML = `
           ${renderPrintKopHtml('LAPORAN ABSENSI', `${formatShortDate(sun)} - ${formatShortDate(sat)}`)}
 
-          <div class="mt-3 overflow-x-auto border border-slate-400 mx-auto">
-            <table class="att-report-table w-full table-fixed border-collapse text-xs">
+          <div class="mt-3 mb-1.5 flex items-center justify-between gap-2 lg:hidden no-print">
+            <span class="text-[10px] font-medium text-slate-500">Tampilan 19 kolom &bull; Geser tabel ke samping untuk melihat semua hari</span>
+            <span class="text-[10px] font-semibold text-sky-700 shrink-0">Geser &rarr;</span>
+          </div>
+          <div class="mt-1 lg:mt-3 overflow-x-auto border border-slate-400 mx-auto rounded-sm">
+            <table class="att-report-table w-full min-w-[980px] print:min-w-0 table-fixed border-collapse text-[11px] sm:text-xs">
               <thead>
                 <tr class="text-[11px] font-semibold uppercase">
                   <th rowspan="2" class="w-[2.8%] py-2 px-1 text-center align-middle border border-slate-300 bg-slate-100 text-slate-700">No</th>
@@ -3308,14 +3397,14 @@
             <span><strong>-</strong> = Tidak Hadir</span>
           </div>
 
-          <div class="mt-8 grid grid-cols-2 gap-8 text-center text-xs text-slate-600">
-            <div>
-              <div class="mb-20">Dibuat Oleh,</div>
-              <div class="pt-1 w-48 mx-auto font-semibold text-slate-800">Admin Absensi</div>
+          <div class="mt-6 sm:mt-8 grid grid-cols-2 gap-4 sm:gap-8 text-center text-[11px] sm:text-xs text-slate-600">
+            <div class="min-w-0">
+              <div class="mb-12 sm:mb-20">Dibuat Oleh,</div>
+              <div class="pt-1 w-full max-w-[12rem] mx-auto font-semibold text-slate-800 truncate">Admin Absensi</div>
             </div>
-            <div>
-              <div class="mb-20">Disetujui Oleh,</div>
-              <div class="pt-1 w-48 mx-auto font-semibold text-slate-800">${escapeHtml(state.company.signer || 'HRD / Keuangan')}</div>
+            <div class="min-w-0">
+              <div class="mb-12 sm:mb-20">Disetujui Oleh,</div>
+              <div class="pt-1 w-full max-w-[12rem] mx-auto font-semibold text-slate-800 truncate">${escapeHtml(state.company.signer || 'HRD / Keuangan')}</div>
             </div>
           </div>
         `;
@@ -3814,6 +3903,7 @@
       document.getElementById('btn-close-employee-modal').addEventListener('click', closeEmployeeModal);
       document.getElementById('btn-cancel-employee-modal').addEventListener('click', closeEmployeeModal);
       document.getElementById('emp-rate').addEventListener('input', updateRatePreview);
+      document.getElementById('emp-overtime-rate').addEventListener('input', updateRatePreview);
       document.getElementById('emp-sunday-bonus').addEventListener('input', updateRatePreview);
 
       document.getElementById('emp-location').addEventListener('change', (e) => {
@@ -3841,24 +3931,30 @@
           return;
         }
 
+        const rawOtRateInput = document.getElementById('emp-overtime-rate').value.trim();
+        const customOtRate = (rawOtRateInput !== '' && Number(rawOtRateInput) > 0) ? Math.round(Number(rawOtRateInput)) : undefined;
+        const otLogPart = customOtRate !== undefined ? `, lembur Rp ${customOtRate.toLocaleString('id-ID')}/jam` : '';
+
         if (id) {
           const idx = state.employees.findIndex((emp) => emp.id === id);
           if (idx !== -1) {
             const rawSunPct = document.getElementById('emp-sunday-bonus').value.trim();
             const sundayBonusPct = rawSunPct !== '' ? Math.max(0, Math.min(300, Number(rawSunPct) || 0)) : undefined;
             const nextEmp = { ...state.employees[idx], location, empCode, name, role, dailyRate };
+            if (customOtRate !== undefined) nextEmp.overtimeRate = customOtRate; else delete nextEmp.overtimeRate;
             if (sundayBonusPct !== undefined) nextEmp.sundayBonusPct = sundayBonusPct; else delete nextEmp.sundayBonusPct;
             state.employees[idx] = nextEmp;
           }
-          logAudit('karyawan', `Memperbarui data karyawan ${name} (${empCode}, ${location}, Rp ${dailyRate.toLocaleString('id-ID')}/hr)`);
+          logAudit('karyawan', `Memperbarui data karyawan ${name} (${empCode}, ${location}, Rp ${dailyRate.toLocaleString('id-ID')}/hr${otLogPart})`);
           showToast('Data karyawan diperbarui');
         } else {
           const newId = 'emp-' + Date.now();
           const rawSunPctAdd = document.getElementById('emp-sunday-bonus').value.trim();
           const newEmp = { id: newId, location, empCode, name, role, dailyRate };
+          if (customOtRate !== undefined) newEmp.overtimeRate = customOtRate;
           if (rawSunPctAdd !== '') newEmp.sundayBonusPct = Math.max(0, Math.min(300, Number(rawSunPctAdd) || 0));
           state.employees.push(newEmp);
-          logAudit('karyawan', `Menambahkan karyawan baru ${name} (${empCode}, ${location}, Rp ${dailyRate.toLocaleString('id-ID')}/hr)`);
+          logAudit('karyawan', `Menambahkan karyawan baru ${name} (${empCode}, ${location}, Rp ${dailyRate.toLocaleString('id-ID')}/hr${otLogPart})`);
           showToast('Karyawan baru ditambahkan');
         }
         saveState();
@@ -5865,7 +5961,7 @@
         let totalPay = 0;
         carrySelectedEmpIds.forEach((empId) => {
           const emp = state.employees.find((x) => x.id === empId);
-          if (emp) totalPay += hrs * (emp.dailyRate / 8);
+          if (emp) totalPay += hrs * getEmployeeOvertimeRate(emp);
         });
         const el = document.getElementById('carry-ot-preview-pay');
         if (el) el.textContent = formatRupiah(totalPay);
@@ -5928,7 +6024,7 @@
           <div class="px-3 py-2 flex items-center justify-between gap-2 text-xs">
             <div class="min-w-0">
               <div class="font-semibold text-slate-900 truncate">${escapeHtml(emp.name)} <span class="text-slate-400 font-normal">(${escapeHtml(emp.empCode || emp.id)})</span></div>
-              <div class="text-[11px] text-amber-800">+${hours} jam &bull; ${formatRupiah(hours * (emp.dailyRate / 8))}${note ? ` &bull; ${escapeHtml(note)}` : ''}</div>
+              <div class="text-[11px] text-amber-800">+${hours} jam &bull; ${formatRupiah(hours * getEmployeeOvertimeRate(emp))}${note ? ` &bull; ${escapeHtml(note)}` : ''}</div>
             </div>
             <div class="flex items-center gap-1 shrink-0">
               <button type="button" data-carry-edit="${emp.id}" class="px-2 py-1 rounded-lg bg-slate-100 hover:bg-amber-100 text-slate-700 font-medium">Ubah</button>
